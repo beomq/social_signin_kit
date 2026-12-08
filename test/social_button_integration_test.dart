@@ -209,6 +209,87 @@ void main() {
     );
   }
 
+  for (final finishWhileInactive in [false, true]) {
+    for (final moveToField in [false, true]) {
+      testWidgets(
+        'macOS login preserves keyboard focus across app suspension '
+        '(finish while inactive: $finishWhileInactive, host moves focus: $moveToField)',
+        (tester) async {
+          final buttonFocus = FocusNode();
+          final fieldFocus = FocusNode();
+          addTearDown(buttonFocus.dispose);
+          addTearDown(fieldFocus.dispose);
+          final loading = ValueNotifier(false);
+          addTearDown(loading.dispose);
+          var calls = 0;
+          final binding = tester.binding;
+          binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+          addTearDown(
+            () => binding.handleAppLifecycleStateChanged(
+              AppLifecycleState.resumed,
+            ),
+          );
+          await tester.pumpWidget(
+            MaterialApp(
+              home: Scaffold(
+                body: Column(
+                  children: [
+                    ValueListenableBuilder<bool>(
+                      valueListenable: loading,
+                      builder:
+                          (context, isLoading, child) => SocialButton.custom(
+                            social: Social.google,
+                            logo: const Icon(Icons.login),
+                            focusNode: buttonFocus,
+                            isLoading: isLoading,
+                            onPressed: () => calls++,
+                          ),
+                    ),
+                    TextField(focusNode: fieldFocus),
+                  ],
+                ),
+              ),
+            ),
+          );
+
+          buttonFocus.requestFocus();
+          await tester.pump();
+          await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+          expect(calls, 1);
+          loading.value = true;
+          await tester.pump();
+          binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+          await tester.pump();
+          expect(FocusManager.instance.rootScope.hasPrimaryFocus, isTrue);
+          if (finishWhileInactive) {
+            loading.value = false;
+            await tester.pump();
+          }
+          if (moveToField) {
+            fieldFocus.requestFocus();
+            await tester.pump();
+          }
+
+          binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+          await tester.pump();
+          if (!finishWhileInactive) {
+            await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+            expect(calls, 1);
+            loading.value = false;
+          }
+          await tester.pumpAndSettle();
+          expect(
+            (moveToField ? fieldFocus : buttonFocus).hasPrimaryFocus,
+            isTrue,
+          );
+          await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+          expect(calls, moveToField ? 1 : 2);
+        },
+        variant: TargetPlatformVariant.only(TargetPlatform.macOS),
+      );
+    }
+  }
+
   for (final moveToOtherField in [false, true]) {
     testWidgets(
       'unfocus after loading returns to the previous field '

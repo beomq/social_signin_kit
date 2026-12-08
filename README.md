@@ -17,7 +17,7 @@ Requires Flutter 3.29.0 or later and Dart 3.7.0 or later.
 
 ```yaml
 dependencies:
-  social_signin_kit: ^0.2.0
+  social_signin_kit: ^0.2.1
 ```
 
 For development against unreleased changes, you can use a pinned Git

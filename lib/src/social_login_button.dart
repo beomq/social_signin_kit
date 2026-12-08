@@ -384,7 +384,7 @@ class _SocialButtonState extends State<_SocialButton> {
 
   @override
   void dispose() {
-    FocusManager.instance.removeListener(_detachInactiveLoadingFocus);
+    _detachLoadingFocus();
     _loadingFocus.dispose();
     _ownedFocusNode?.dispose();
     _feedbackTimer?.cancel();
@@ -392,21 +392,35 @@ class _SocialButtonState extends State<_SocialButton> {
     super.dispose();
   }
 
-  void _detachInactiveLoadingFocus() {
-    if (_loadingFocus.hasPrimaryFocus) return;
-    FocusManager.instance.removeListener(_detachInactiveLoadingFocus);
+  void _detachLoadingFocus() {
+    FocusManager.instance.removeListener(_handleLoadingFocusChange);
     // Detaching this leaf removes it from the scope's previous-focus history.
     _loadingAttachment?.detach();
     _loadingAttachment = null;
   }
 
+  void _handleLoadingFocusChange() {
+    if (_loadingFocus.hasPrimaryFocus) {
+      // The desktop window can resume after the login has already completed.
+      if (!widget.isLoading) _restoreLoadingFocus(_focusNode);
+      return;
+    }
+    final manager = FocusManager.instance;
+    final lifecycle = WidgetsBinding.instance.lifecycleState;
+    if (manager.primaryFocus == manager.rootScope &&
+        lifecycle != null &&
+        lifecycle != AppLifecycleState.resumed &&
+        _loadingFocus.enclosingScope?.focusedChild == _loadingFocus) {
+      // Flutter temporarily focuses rootScope and remembers the parked node
+      // while the window is inactive. Detaching it would cancel that restore.
+      return;
+    }
+    _detachLoadingFocus();
+  }
+
   void _updateLoadingFocus(_SocialButton oldWidget) {
     if (widget.focusNode != oldWidget.focusNode) {
-      if (_loadingFocus.hasPrimaryFocus) {
-        _loadingFocus.unfocus(
-          disposition: UnfocusDisposition.previouslyFocusedChild,
-        );
-      }
+      _detachLoadingFocus();
       return;
     }
     if (widget.isLoading == oldWidget.isLoading) return;
@@ -420,29 +434,32 @@ class _SocialButtonState extends State<_SocialButton> {
         // park focus at the same position in the form's traversal order.
         target.canRequestFocus = false;
         _loadingAttachment = _loadingFocus.attach(context)..reparent();
-        FocusManager.instance.addListener(_detachInactiveLoadingFocus);
+        FocusManager.instance.addListener(_handleLoadingFocusChange);
         _loadingFocus.requestFocus();
       }
     } else if (_loadingFocus.hasPrimaryFocus) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        // Allow simultaneous focus requests from the host to take effect first.
-        scheduleMicrotask(() {
-          FocusManager.instance.applyFocusChangesIfNeeded();
-          if (!mounted || !_loadingFocus.hasPrimaryFocus || widget.isLoading) {
-            return;
-          }
-          if (ModalRoute.isCurrentOf(context) == false) {
-            _loadingFocus.unfocus();
-          } else if (widget.onPressed != null && _focusNode == target) {
-            target.requestFocus();
-          } else {
-            _loadingFocus.unfocus(
-              disposition: UnfocusDisposition.previouslyFocusedChild,
-            );
-          }
-        });
+        _restoreLoadingFocus(target);
       });
     }
+  }
+
+  void _restoreLoadingFocus(FocusNode target) {
+    // Allow simultaneous focus requests from the host to take effect first.
+    scheduleMicrotask(() {
+      if (!mounted || _loadingAttachment == null || widget.isLoading) return;
+      FocusManager.instance.applyFocusChangesIfNeeded();
+      if (!_loadingFocus.hasPrimaryFocus) return;
+      if (ModalRoute.isCurrentOf(context) == false) {
+        _loadingFocus.unfocus();
+      } else if (widget.onPressed != null && _focusNode == target) {
+        target.requestFocus();
+      } else {
+        _loadingFocus.unfocus(
+          disposition: UnfocusDisposition.previouslyFocusedChild,
+        );
+      }
+    });
   }
 
   @override

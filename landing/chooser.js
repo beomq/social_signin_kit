@@ -1062,9 +1062,9 @@ function buildManifest(dartCode) {
     package: {
       name: "social_signin_kit",
       publication: "pub.dev",
-      version: "^0.2.0",
+      version: "^0.2.1",
       dependencyInstruction:
-        "Add social_signin_kit: ^0.2.0 from pub.dev, or reuse the app's existing compatible dependency. Use a Git dependency pinned to a verified commit or a local checkout path only for package development.",
+        "Add social_signin_kit: ^0.2.1 from pub.dev, or reuse the app's existing compatible dependency. Use a Git dependency pinned to a verified commit or a local checkout path only for package development.",
     },
     layout: {
       direction: state.direction,
@@ -1148,8 +1148,7 @@ ${download}
   return `Integrate the selected social login design into the current Flutter app.
 
 Package:
-- social_signin_kit 0.2.0 is published on pub.dev.
-- Add social_signin_kit: ^0.2.0 under dependencies, or reuse the app's existing compatible dependency.
+- Add social_signin_kit: ^0.2.1 from pub.dev under dependencies, or reuse the app's existing compatible dependency.
 - Use a Git dependency pinned to a verified commit, or a local checkout path, only for package development.
 - Do not modify the package repository.
 

@@ -36,7 +36,7 @@ Requirements:
    changing Flutter or Dart SDK constraints:
 
    dependencies:
-     social_signin_kit: ^0.2.0
+     social_signin_kit: ^0.2.1
 
    For development against unreleased changes, use a pinned Git dependency
    instead, with `ref` set to a verified commit SHA or release tag:
