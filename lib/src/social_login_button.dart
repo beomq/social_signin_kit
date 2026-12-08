@@ -351,6 +351,7 @@ class _SocialButtonState extends State<_SocialButton> {
   final _states = WidgetStatesController();
   FocusNode? _ownedFocusNode;
   final _loadingFocus = FocusNode(skipTraversal: true);
+  FocusAttachment? _loadingAttachment;
   bool _tapFeedback = false;
   Timer? _feedbackTimer;
 
@@ -383,11 +384,20 @@ class _SocialButtonState extends State<_SocialButton> {
 
   @override
   void dispose() {
+    FocusManager.instance.removeListener(_detachInactiveLoadingFocus);
     _loadingFocus.dispose();
     _ownedFocusNode?.dispose();
     _feedbackTimer?.cancel();
     _states.dispose();
     super.dispose();
+  }
+
+  void _detachInactiveLoadingFocus() {
+    if (_loadingFocus.hasPrimaryFocus) return;
+    FocusManager.instance.removeListener(_detachInactiveLoadingFocus);
+    // Detaching this leaf removes it from the scope's previous-focus history.
+    _loadingAttachment?.detach();
+    _loadingAttachment = null;
   }
 
   void _updateLoadingFocus(_SocialButton oldWidget) {
@@ -409,6 +419,8 @@ class _SocialButtonState extends State<_SocialButton> {
         // Release the TextButton before its disabled InkWell rebuilds, then
         // park focus at the same position in the form's traversal order.
         target.canRequestFocus = false;
+        _loadingAttachment = _loadingFocus.attach(context)..reparent();
+        FocusManager.instance.addListener(_detachInactiveLoadingFocus);
         _loadingFocus.requestFocus();
       }
     } else if (_loadingFocus.hasPrimaryFocus) {
@@ -435,6 +447,7 @@ class _SocialButtonState extends State<_SocialButton> {
 
   @override
   Widget build(BuildContext context) {
+    _loadingAttachment?.reparent();
     final provider = widget.provider;
     final appearance = widget.appearance;
     final locale = widget.locale;
@@ -540,11 +553,7 @@ class _SocialButtonState extends State<_SocialButton> {
             duration: kThemeChangeDuration,
             child: child,
           ),
-      child: Focus(
-        focusNode: _loadingFocus,
-        includeSemantics: false,
-        child: content,
-      ),
+      child: content,
     );
 
     if (shape == SocialButtonShape.circle) {
