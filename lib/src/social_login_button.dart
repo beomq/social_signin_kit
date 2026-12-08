@@ -350,7 +350,7 @@ class _SocialButton extends StatefulWidget {
 class _SocialButtonState extends State<_SocialButton> {
   final _states = WidgetStatesController();
   FocusNode? _ownedFocusNode;
-  FocusNode? _focusFallback;
+  final _loadingFocus = FocusNode(skipTraversal: true);
   bool _tapFeedback = false;
   Timer? _feedbackTimer;
 
@@ -383,7 +383,7 @@ class _SocialButtonState extends State<_SocialButton> {
 
   @override
   void dispose() {
-    _stopTrackingLoadingFocus();
+    _loadingFocus.dispose();
     _ownedFocusNode?.dispose();
     _feedbackTimer?.cancel();
     _states.dispose();
@@ -392,63 +392,45 @@ class _SocialButtonState extends State<_SocialButton> {
 
   void _updateLoadingFocus(_SocialButton oldWidget) {
     if (widget.focusNode != oldWidget.focusNode) {
-      _stopTrackingLoadingFocus();
+      if (_loadingFocus.hasPrimaryFocus) {
+        _loadingFocus.unfocus(
+          disposition: UnfocusDisposition.previouslyFocusedChild,
+        );
+      }
       return;
     }
     if (widget.isLoading == oldWidget.isLoading) return;
-    if (widget.isLoading) {
-      final scope = _focusNode.enclosingScope;
-      if (!_focusNode.hasPrimaryFocus ||
-          scope == null ||
-          scope.focusedChild != _focusNode ||
-          MediaQuery.maybeNavigationModeOf(context) ==
-              NavigationMode.directional) {
-        return;
-      }
-      // Capture the native disabled-button fallback before an app's
-      // post-frame focus request can replace it.
-      _focusNode.unfocus(
-        disposition: UnfocusDisposition.previouslyFocusedChild,
-      );
-      FocusNode fallback = scope;
-      while (fallback is FocusScopeNode && fallback.focusedChild != null) {
-        fallback = fallback.focusedChild!;
-      }
-      _focusFallback = fallback;
-      FocusManager.instance.addListener(_trackLoadingFocus);
-      return;
-    }
-
-    final fallback = _focusFallback;
-    _stopTrackingLoadingFocus();
-    if (fallback == null || widget.onPressed == null) return;
     final target = _focusNode;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      // Wait for the TextButton to become focusable and for any focus request
-      // made by the app in the same frame to be applied.
-      scheduleMicrotask(() {
-        if (mounted &&
-            !widget.isLoading &&
-            widget.onPressed != null &&
-            _focusNode == target &&
-            ModalRoute.isCurrentOf(context) != false &&
-            FocusManager.instance.primaryFocus == fallback) {
-          target.requestFocus();
-        }
+    if (widget.isLoading) {
+      if (target.hasPrimaryFocus &&
+          target.enclosingScope?.focusedChild == target &&
+          MediaQuery.maybeNavigationModeOf(context) !=
+              NavigationMode.directional) {
+        // Release the TextButton before its disabled InkWell rebuilds, then
+        // park focus at the same position in the form's traversal order.
+        target.canRequestFocus = false;
+        _loadingFocus.requestFocus();
+      }
+    } else if (_loadingFocus.hasPrimaryFocus) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        // Allow simultaneous focus requests from the host to take effect first.
+        scheduleMicrotask(() {
+          FocusManager.instance.applyFocusChangesIfNeeded();
+          if (!mounted || !_loadingFocus.hasPrimaryFocus || widget.isLoading) {
+            return;
+          }
+          if (ModalRoute.isCurrentOf(context) == false) {
+            _loadingFocus.unfocus();
+          } else if (widget.onPressed != null && _focusNode == target) {
+            target.requestFocus();
+          } else {
+            _loadingFocus.unfocus(
+              disposition: UnfocusDisposition.previouslyFocusedChild,
+            );
+          }
+        });
       });
-    });
-  }
-
-  void _trackLoadingFocus() {
-    if (FocusManager.instance.primaryFocus != _focusFallback) {
-      _stopTrackingLoadingFocus();
     }
-  }
-
-  void _stopTrackingLoadingFocus() {
-    if (_focusFallback == null) return;
-    FocusManager.instance.removeListener(_trackLoadingFocus);
-    _focusFallback = null;
   }
 
   @override
@@ -558,7 +540,11 @@ class _SocialButtonState extends State<_SocialButton> {
             duration: kThemeChangeDuration,
             child: child,
           ),
-      child: content,
+      child: Focus(
+        focusNode: _loadingFocus,
+        includeSemantics: false,
+        child: content,
+      ),
     );
 
     if (shape == SocialButtonShape.circle) {
@@ -593,7 +579,7 @@ class _SocialButtonState extends State<_SocialButton> {
     final spacing = spec.logoLabelSpacing;
     final separator = spec.separatorColor;
     return OverflowBar(
-      alignment: MainAxisAlignment.center,
+      alignment: widget.expand ? MainAxisAlignment.center : null,
       spacing: spacing,
       overflowSpacing: 4,
       overflowAlignment: OverflowBarAlignment.center,

@@ -34,6 +34,53 @@ void main() {
     }
   });
 
+  testWidgets('horizontal labelled buttons wrap only when needed', (
+    tester,
+  ) async {
+    const spacing = 12.0;
+    Future<void> pumpList(double width) => tester.pumpWidget(
+      MaterialApp(
+        home: Center(
+          child: SizedBox(
+            width: width,
+            child: const SocialButtonList.horizontal(
+              shape: SocialButtonShape.rounded,
+              spacing: spacing,
+              items: [
+                SocialButton.custom(
+                  social: Social.google,
+                  logo: Icon(Icons.login),
+                  label: 'A',
+                  onPressed: _noop,
+                ),
+                SocialButton.custom(
+                  social: Social.apple,
+                  logo: Icon(Icons.login),
+                  label: 'B',
+                  onPressed: _noop,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await pumpList(650);
+    final buttons = find.byType(TextButton);
+    final first = tester.getRect(buttons.first);
+    final second = tester.getRect(buttons.last);
+    expect(second.top, first.top);
+    expect(second.left - first.right, closeTo(spacing, 0.01));
+
+    await pumpList(first.width + second.width + spacing - 1);
+    final wrappedFirst = tester.getRect(buttons.first);
+    final wrappedSecond = tester.getRect(buttons.last);
+    expect(wrappedSecond.left, wrappedFirst.left);
+    expect(wrappedSecond.top - wrappedFirst.bottom, closeTo(spacing, 0.01));
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('a wide LINE logo and its label fit a narrow button', (
     tester,
   ) async {
@@ -161,6 +208,83 @@ void main() {
       },
     );
   }
+
+  testWidgets('loading honors a host request for the previous field', (
+    tester,
+  ) async {
+    final field = FocusNode();
+    final button = FocusNode();
+    addTearDown(field.dispose);
+    addTearDown(button.dispose);
+    var loading = false;
+    var focusFieldDuringBuild = false;
+    var calls = 0;
+    late StateSetter update;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: StatefulBuilder(
+            builder: (context, setState) {
+              update = setState;
+              if (focusFieldDuringBuild) {
+                focusFieldDuringBuild = false;
+                field.requestFocus();
+              }
+              return Column(
+                children: [
+                  TextField(focusNode: field),
+                  SocialButton.custom(
+                    social: Social.google,
+                    logo: const Icon(Icons.login),
+                    focusNode: button,
+                    isLoading: loading,
+                    onPressed: () => calls++,
+                  ),
+                ],
+              );
+            },
+          ),
+        ),
+      ),
+    );
+
+    field.requestFocus();
+    await tester.pump();
+    button.requestFocus();
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    expect(calls, 1);
+
+    update(() => loading = true);
+    WidgetsBinding.instance.addPostFrameCallback((_) => field.requestFocus());
+    await tester.pump();
+    await tester.pump();
+    expect(field.hasPrimaryFocus, isTrue);
+
+    update(() => loading = false);
+    await tester.pump();
+    await tester.pump();
+    expect(field.hasPrimaryFocus, isTrue);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    expect(calls, 1);
+
+    // The parent may also request focus before the loading button rebuilds.
+    button.requestFocus();
+    await tester.pump();
+    expect(button.hasPrimaryFocus, isTrue);
+    update(() {
+      focusFieldDuringBuild = true;
+      loading = true;
+    });
+    await tester.pump();
+    await tester.pump();
+    expect(field.hasPrimaryFocus, isTrue);
+
+    update(() => loading = false);
+    await tester.pump();
+    await tester.pump();
+    expect(field.hasPrimaryFocus, isTrue);
+  });
 
   testWidgets('loading respects explicit focus changes and route navigation', (
     tester,
