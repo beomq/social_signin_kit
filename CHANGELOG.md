@@ -1,12 +1,15 @@
 # Changelog
 
-## Unreleased
+## 0.2.1
 
 - Support buttons and button lists in dialogs that measure intrinsic size.
 - Keep labels readable and wide logos proportional in narrow layouts.
-- Restore keyboard focus after loading when the user has left focus in place.
+- Restore keyboard focus after loading, including when a macOS app returns
+  from an external sign-in window. Preserve any field the app has focused.
 - Preserve wide logo ratios in Dart exported by the web selector and use
   provider source pages for logos with temporary download URLs.
+- Export logo ZIP member checksums and distinguish direct downloads from
+  source pages in version 2 of the selector manifest.
 
 ## 0.2.0
 

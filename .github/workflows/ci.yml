@@ -18,6 +18,8 @@ jobs:
         flutter: ['3.29.0', '3.29.2']
     steps:
       - uses: actions/checkout@v4
+      - name: Test web selector exports
+        run: node --test landing/test/chooser_exports.test.mjs
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: ${{ matrix.flutter }}
