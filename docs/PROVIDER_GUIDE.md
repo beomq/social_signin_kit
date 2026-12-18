@@ -2,11 +2,14 @@
 
 This source-backed reference covers every value in `Social`. It separates authentication from service authorization, official controls from package presets, and public evidence from unknowns. The primary evidence was checked on 2026-09-29.
 
-All 35 providers have package PNG defaults. Twenty-eight now use official
-originals: twenty-five unchanged PNGs, plus Spotify's proportional resize,
-QQ's complete PSD-to-PNG composite and Steam's complete official website
-SVG-to-PNG mark. The remaining seven use pinned Simple Icons adaptations.
-The 2026-10-03 replacement receipts are in
+The repository and the web chooser preview PNGs for all 35 providers, but the
+published `0.2.1` package ships no provider images (`.pubignore` excludes
+`assets/`, `landing/`, `research/` and `docs/`). The consuming app prepares,
+registers and holds the right to use its own logo assets. Of the 35 previews,
+twenty-eight are official originals: twenty-five unchanged PNGs, plus Spotify's
+proportional resize, QQ's complete PSD-to-PNG composite and Steam's complete
+official website SVG-to-PNG mark. The remaining seven use pinned Simple Icons
+adaptations. The 2026-10-03 replacement receipts are in
 `research/official-default-replacement/replacement-receipts.json`.
 `asset.official` records source origin only,
 not provider approval or package-redistribution permission. Neither source
@@ -110,7 +113,7 @@ SDK-rendered “Continue with Facebook” control; these are distinct contexts.
 
 ### Package status and user caveats
 
-- **Current bundle:** `assets/social/facebook.png`, a pinned Simple Icons-derived package PNG; it is not provider-supplied or an official login control.
+- **Repository preview:** `assets/social/facebook.png`, the unchanged official `Facebook_Logo_Secondary.png` from Meta's logo pack, with its full canvas and padding. File origin is not provider approval of a complete login control or package redistribution permission, and the published package does not contain this file.
 - Prefer the provider-rendered SDK control on web.
 - On native platforms, follow the platform-specific Facebook Login flow rather
   than pretending the web SDK button is portable.
@@ -175,7 +178,7 @@ use is definitely prohibited.”
 
 ### Package status and user caveats
 
-- **Current bundle:** `assets/social/github.png`, a pinned Simple Icons-derived package PNG; it is not provider-supplied or an official login control.
+- **Repository preview:** `assets/social/github.png`, the chooser previews the unchanged official `GitHub_Invertocat_White.png` from GitHub's logos page, kept under `assets/original/github/` (the light appearance previews `GitHub_Invertocat_Black.png`). This file is not the catalog preview and its bytes differ from that official original. File origin is not provider approval of a complete login control or package redistribution permission, and the published package does not contain this file.
 - Treat the package's black surface and white text as a package adaptation, not
   a GitHub OAuth-button standard.
 - Request only scopes needed for sign-in. GitHub explicitly distinguishes a
@@ -237,13 +240,13 @@ an ID token for sign-in; OAuth scopes govern API access and consent.
 
 This is an explicit app sign-in use, not merely a general trademark download.
 It supports both the supplied complete controls and the separately supplied
-four-color symbol for app use. The package preserves the official PNG bytes
-unchanged; the symbol still does not turn the shared package geometry into
+four-color symbol for app use. The repository preserves the official PNG bytes
+unchanged for preview; the published package does not ship them. The symbol still does not turn the shared package geometry into
 Microsoft's complete official sign-in control.
 
 ### Package status and user caveats
 
-- **Current bundle:** `assets/social/microsoft.png`, a byte-for-byte copy of
+- **Repository preview:** `assets/social/microsoft.png`, a byte-for-byte copy of
   the official 21 × 21 four-color symbol preserved as
   `assets/original/microsoft/ms-symbollockup_mssymbol_19.png`.
 - Prefer the complete official SVG/PNG rather than rebuilding it from package
@@ -305,7 +308,7 @@ together; absence of a login-specific kit is not a prohibition.
 
 ### Package status and user caveats
 
-- **Current bundle:** `assets/social/x.png`, the unchanged official
+- **Repository preview:** `assets/social/x.png`, the unchanged official
   `logo-white.png` member from X's public logo toolkit ZIP. Its origin does not
   make the shared package button an official X authentication control.
 - Use the current X toolkit, not legacy Twitter bird artwork.
@@ -376,7 +379,7 @@ archive and terms evidence.
 
 ### Package status and user caveats
 
-- **Current bundle:** `assets/social/line.png`.
+- **Repository preview:** `assets/social/line.png`.
 - The package uses dark labels and contrast-preserving shared interaction
   washes. Disabled controls fade uniformly, including the app-owned logo.
 - This remains a package-rendered common button. Use the complete official
@@ -438,7 +441,7 @@ finding that all Discord login-logo use is forbidden.
 
 ### Package status and user caveats
 
-- **Current bundle:** `assets/social/discord.png`, a pinned Simple Icons-derived package PNG; it is not provider-supplied or an official login control.
+- **Repository preview:** `assets/social/discord.png`, the unchanged official `Discord-Symbol-White.png` from Discord's branding assets (the light appearance previews `Discord-Symbol-Black.png`). File origin is not provider approval of a complete login control or package redistribution permission, and the published package does not contain this file.
 - `#5865F2` is verified as Blurple but not as an OAuth-button background.
 - For sign-in, request `identify` and only any additionally needed scopes.
   Several scopes require partner approval.
@@ -495,7 +498,7 @@ prohibited.
 
 ### Package status and user caveats
 
-- **Current bundle:** `assets/social/linkedin.png`, the unchanged official
+- **Repository preview:** `assets/social/linkedin.png`, the unchanged official
   `in-logo/InBug-White.png` member from LinkedIn's approved download ZIP.
   Package redistribution remains subject to the linked Brand and User
   Agreements and is not separately stated.
@@ -568,10 +571,7 @@ redistribute Slack's source logo files to unrelated downstream apps.
 
 ### Package status and user caveats
 
-- **Current bundle:** `assets/social/slack.png` for the default/dark appearance
-  and `assets/social/slack-light.png` for the light appearance. Both are pinned
-  Simple Icons-derived package PNGs; neither is provider-supplied or an
-  official login control.
+- **Repository preview:** `assets/social/slack.png`, the unchanged official `SLA-Slack-icon-white-RGB.png` from Slack's media kit for the default and dark appearances; the light appearance previews the official `SLA-Slack-icon-black-RGB.png` kept under `assets/original/slack/`. File origin is not provider approval of a complete login control or package redistribution permission, and the published package does not contain this file.
 - The package's `#4A154B` preset is not documented here as a verified
   Sign in with Slack state color.
 - Use `/openid/connect/authorize` with `openid` and optional `profile`/`email`,
@@ -634,7 +634,7 @@ statement that Twitch authentication buttons are prohibited.
 
 ### Package status and user caveats
 
-- **Current bundle:** `assets/social/twitch.png`, the unchanged official flat
+- **Repository preview:** `assets/social/twitch.png`, the unchanged official flat
   white Glitch PNG from `Twitch-Brand.zip`. Authentication-package
   redistribution remains permission-sensitive under the linked trademark
   guidance.
@@ -703,7 +703,7 @@ assets within the stated rules; package-level redistribution remains unclear.
 
 ### Package status and user caveats
 
-- **Current bundle:** `assets/social/spotify.png`, a faithful 128×128
+- **Repository preview:** `assets/social/spotify.png`, a faithful 128×128
   resize of Spotify's standalone black PNG from its official
   [Logo and Brand Assets](https://newsroom.spotify.com/media-kit/logo-and-brand-assets/).
   The full transparent original is preserved; no demonstration frame is included.
@@ -761,7 +761,7 @@ stated link purpose; seek clarification before redistribution.
 
 ### Package status and user caveats
 
-- **Current bundle:** `assets/social/steam.png`, a pinned Simple Icons-derived package PNG; it is not provider-supplied or an official login control.
+- **Repository preview:** `assets/social/steam.png`, the complete official Steam website SVG rendered at 2x as a transparent PNG (SHA-256 cad55a5fde9d3ccb1d64678fad792559af2fcac82cefb9d5188b5c7671954707), with no crop or recolor. File origin is not provider approval of a complete login control or package redistribution permission, and the published package does not contain this file.
 - Use the complete Steam image for browser OpenID rather than extracting its
   logo into the package's generic circular treatment.
 - Steam OpenID 2.0 returns a SteamID; it does not provide the same claims model
@@ -827,7 +827,7 @@ permission-sensitive**, not proof that Reddit login branding is prohibited.
 
 ### Package status and user caveats
 
-- **Current bundle:** `assets/social/reddit.png`, a pinned Simple Icons-derived package PNG; it is not provider-supplied or an official login control.
+- **Repository preview:** `assets/social/reddit.png`, a pinned Simple Icons-derived repository preview PNG (not included in the published package); it is not provider-supplied or an official login control.
 - `#FF4500` is verified as OrangeRed for the current logo, not as an OAuth-button
   background or state color.
 - Because the detailed OAuth source is an official archive, verify current
@@ -1005,7 +1005,7 @@ absence of a grant and not unlimited because a ZIP is downloadable.
 
 ### Package-user caveats
 
-- **Current bundle:** `assets/social/bitbucket.png`, the unchanged
+- **Repository preview:** `assets/social/bitbucket.png`, the unchanged
   `Bitbucket/PNG@2x/Bitbucket_icon.png` member from the provider-owned app-logo
   ZIP. Its origin does not make the shared button an official OAuth control.
 - A circular wrapper conflicts with the current app-logomark rule against an
@@ -1560,7 +1560,7 @@ developer documentation and account-service flows.
 
 ### Package-user caveats
 
-- **Current bundle:** `assets/social/epicGames.png`, a pinned Simple Icons-derived package PNG; it is not provider-supplied or an official login control.
+- **Repository preview:** `assets/social/epicGames.png`, the unchanged official `EpicGames_white.png`, with its full canvas and padding. File origin is not provider approval of a complete login control or package redistribution permission, and the published package does not contain this file.
 - Do not trace the Epic shield, copy a launcher/runtime image, or treat a
   general Epic brand color as a sign-in color.
 - Use artwork supplied for the application’s actual Epic agreement and flow.
@@ -1611,7 +1611,7 @@ identity-provider integration or reusable control for arbitrary apps.
 
 ### Package-user caveats
 
-- **Current bundle:** `assets/social/playstation.png`, a pinned Simple Icons-derived package PNG; it is not provider-supplied or an official login control.
+- **Repository preview:** `assets/social/playstation.png`, a pinned Simple Icons-derived repository preview PNG (not included in the published package); it is not provider-supplied or an official login control.
 - Do not extract the family mark from the legal page.
 - Do not present ordinary PlayStation account linking as a generally available
   OAuth identity provider. Use only the control and wording supplied for the
@@ -1663,7 +1663,7 @@ not account authentication.
 
 ### Package-user caveats
 
-- **Current bundle:** `assets/social/nintendo.png`, a pinned Simple Icons-derived package PNG; it is not provider-supplied or an official login control.
+- **Repository preview:** `assets/social/nintendo.png`, a pinned Simple Icons-derived repository preview PNG (not included in the published package); it is not provider-supplied or an official login control.
 - Do not repurpose the Nintendo wordmark or a console/service logo as a Nintendo
   Account control.
 - Obtain the exact identity flow and artwork from the applicable Nintendo
@@ -1713,7 +1713,7 @@ become an Xbox login control.
 
 ### Package-user caveats
 
-- **Current bundle:** `assets/social/xbox.png`, a pinned Simple Icons-derived package PNG; it is not provider-supplied or an official login control.
+- **Repository preview:** `assets/social/xbox.png`, a pinned Simple Icons-derived repository preview PNG (not included in the published package); it is not provider-supplied or an official login control.
 - Do not substitute Microsoft-account sign-in artwork, and do not treat
   `#107C10` or another Xbox brand green as an official login-control color.
 - Xbox title developers should use the GDK/partner UI and assets required for
@@ -1767,7 +1767,7 @@ identity-provider button specification.
 
 ### Package-user caveats
 
-- **Current bundle:** `assets/social/zoom.png`, a pinned Simple Icons-derived package PNG; it is not provider-supplied or an official login control.
+- **Repository preview:** `assets/social/zoom.png`, the unchanged official `zoom-logo-2025.png`, with its full canvas and padding. File origin is not provider approval of a complete login control or package redistribution permission, and the published package does not contain this file.
 - Describe the action according to the real product behavior, such as connecting
   or authorizing Zoom, unless the app separately establishes a login contract.
 - Do not derive a login palette from Marketplace theme settings or reconstruct
@@ -1833,12 +1833,12 @@ for requested user information or features. OIDC can add an ID token.
 
 ### Package-user caveats
 
-- Current bundle: `assets/social/kakao.png`, preserved from
+- Repository preview: `assets/social/kakao.png`, preserved from
   `Kakao Login.zip` as `assets/original/kakao/kakao_login_light.png`.
 - The default provider renderer uses the verified Kakao colors, 12 px radius,
   and 30-point label value. A caller can still select a shared circle or other
   package shape, which is not Kakao's complete official button.
-- Preserve the provider original and do not recolor the bundled symbol.
+- Preserve the provider original and do not recolor the preview symbol.
 
 <a id="naver"></a>
 
@@ -1872,7 +1872,7 @@ user authentication information based on OAuth 2.0 and supports OIDC.
 ### Stated control constraints
 
 - The guide recommends `#03A94D` (`RGB 3/169/77`), but the unchanged official
-  bundled PNG uses `#05AC4F`. The package matches that PNG's green to avoid an
+  preview PNG uses `#05AC4F`. The package matches that PNG's green to avoid an
   inner color ring; this source discrepancy is not a change to the original.
 - Green-button logo and label: `#FFFFFF`.
 - Designated colors cannot be changed.
@@ -1906,7 +1906,7 @@ user authentication information based on OAuth 2.0 and supports OIDC.
 
 ### Package-user caveats
 
-- Current bundle: `assets/social/naver.png`, preserved from the official Korean
+- Repository preview: `assets/social/naver.png`, preserved from the official Korean
   archive as
   `assets/original/naver/NAVER_login_Dark_KR_green_icon_H56.png`.
 - The package uses dark labels for accessible contrast, 56 px minimum
@@ -1914,7 +1914,7 @@ user authentication information based on OAuth 2.0 and supports OIDC.
   preserved icon template from its measured internal N bounds.
 - Use the complete official asset when exact full-button composition is
   required; the package renderer is not a guarantee of provider compliance.
-- Do not scale the bundled N below the guide’s minimum or put it in a
+- Do not scale the preview N below the guide’s minimum or put it in a
   provider-unapproved color/container combination.
 
 <a id="google"></a>
@@ -1982,7 +1982,7 @@ and should be requested incrementally.
 
 ### Package-user caveats
 
-- Current bundle: `assets/social/google.png`, a byte-for-byte copy of the
+- Repository preview: `assets/social/google.png`, a byte-for-byte copy of the
   official direct `g-logo.png`, preserved at
   `assets/original/google/g-logo.png` with SHA-256
   `d1ce9c2af0b10a7333abc99bc706f9a6a199e5b65bf3e3009624f076b8638e6a`.
@@ -1993,7 +1993,7 @@ and should be requested incrementally.
 - A logo-only raster does not make the package’s common surrounding button a
   Google-rendered or pre-approved complete button. Prefer GIS or a supplied
   complete asset when verification/conformance is required.
-- Never recolor the bundled `G`; keep the required action context and comparable
+- Never recolor the preview `G`; keep the required action context and comparable
   prominence.
 
 <a id="apple"></a>
@@ -2060,11 +2060,12 @@ platforms.
 
 ### Package-user caveats
 
-- Default/dark bundle: `assets/social/apple.png`, generated as a black
-  `44`-point logo-only PNG at `scale=2`, preserved as
+- Repository preview, default/dark appearance: `assets/social/apple.png`, the
+  `color=black` endpoint response (a white glyph on an opaque black control,
+  opened and checked), a `44`-point logo-only-mode PNG at `scale=2`, preserved as
   `assets/original/apple/apple-signin-logo-black-44@2x.png`, SHA-256
   `70b9af49f6f0dcea26ced9b12d736dcc498146d01f508a5c6e00f69347796356`.
-- Light bundle: `assets/social/apple-light.png`, the unchanged `color=white`
+- Repository preview, light appearance: `assets/social/apple-light.png`, the unchanged `color=white`
   endpoint response preserved as
   `assets/original/apple/apple-signin-logo-white-44@2x.png`, SHA-256
   `7c17e56419a525c72076ef8b29e51346d31fe538cd4f2e08316b45bea387e354`.
@@ -2126,7 +2127,7 @@ consent, so it combines authentication with authorization.
 
 ### Package-user caveats
 
-- **Current bundle:** `assets/social/tiktok.png`, a pinned Simple Icons-derived package PNG; it is not provider-supplied or an official login control.
+- **Repository preview:** `assets/social/tiktok.png`, the unchanged official `TikTok_Icon_Black_Square.png`, with its full canvas and padding. File origin is not provider approval of a complete login control or package redistribution permission, and the published package does not contain this file.
 - Application developers using Login Kit should use the current official pack
   under their approved TikTok integration and terms.
 - Package maintainers should not bundle the ZIP or extracted logo until its
@@ -2190,7 +2191,7 @@ and grants it capabilities over selected Notion pages.
 
 ### Package-user caveats
 
-- **Current bundle:** `assets/social/notion.png`, a pinned Simple Icons-derived package PNG; it is not provider-supplied or an official login control.
+- **Repository preview:** `assets/social/notion.png`, the unchanged official `notion-logo-block-main.png` from Notion's media kit, with its full canvas and padding. File origin is not provider approval of a complete login control or package redistribution permission, and the published package does not contain this file.
 - Prefer wording such as `Add to Notion` or `Connect Notion` when the action
   starts the documented connection-install flow. `Continue with Notion` can
   falsely imply generic application authentication.

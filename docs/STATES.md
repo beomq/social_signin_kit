@@ -58,8 +58,8 @@ SocialButton(
 SocialButton(
   social: Social.notion,
   logo: 'assets/brand/notion.png',
-  isLoading: isSigningIn,
-  onPressed: startNotionSignIn,
+  isLoading: isConnecting,
+  onPressed: connectNotionWorkspace,
 )
 ```
 
@@ -70,6 +70,11 @@ SocialButton(
 - 오류 메시지와 재시도
 - 화면 이탈 뒤 상태 정리
 - 같은 요청의 중복 실행 방지
+
+[예제의 모의 로그인](../example/lib/sign_in_demo.dart)에서 Google을 누른 뒤
+서버 거절을 선택하면 두 버튼이 다시 활성화됩니다. 카카오로 재시도하고
+세션 발급을 누르면 시도 2회와 세션 1회가 표시됩니다.
+[실제 연동 가이드](AUTH_INTEGRATION.md)에서 SDK 취소와 서버 오류를 구분하는 방법을 확인하세요.
 
 로딩 중에는 활성 팔레트와 불투명도를 유지합니다. 일반 `onPressed: null`은
 버튼 전체를 흐리게 표시합니다. VK도 다른 제공자와 동일한 공유 overlay를
@@ -87,7 +92,7 @@ SocialButton(
   logo: 'assets/brand/notion.png',
   shape: SocialButtonShape.circle,
   label: 'Notion 워크스페이스 연결',
-  onPressed: startNotionSignIn,
+  onPressed: connectNotionWorkspace,
 )
 ```
 

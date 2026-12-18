@@ -1,8 +1,8 @@
 # 로고 에셋
 
-저장소에는 이전 구현의 35개 제공자 PNG 기록이 남아 있습니다. 28개는
-공식 원본 기반이고 7개는 고정된 Simple Icons SVG에서 만든 패키지
-파일입니다. 현재 공개 패키지에는 포함하지 않으며, 앱이 자체 자산을 선언해야 합니다.
+저장소와 웹 선택기에는 35개 제공자의 미리보기 이미지가 있습니다. 28개는
+공식 원본 기반이고 7개는 고정된 Simple Icons SVG에서 만들었습니다.
+공개 패키지와 [선택형 인증 모듈](../packages/README.md)은 브랜드 이미지를 포함하지 않습니다.
 
 ## 저장소 자산 기록 (pub.dev 배포 제외)
 
@@ -90,7 +90,7 @@ fvm flutter pub get
 SocialButton(
   social: Social.notion,
   logo: 'assets/brands/notion/mark.png',
-  onPressed: startNotionSignIn,
+  onPressed: connectNotionWorkspace,
 )
 ```
 
@@ -102,19 +102,17 @@ GitHub는 공식 흰색·검정색 원본을 외형에 따라 직접 선택하�
 버튼 승인을 뜻하지 않습니다. 남아 있는 `assets/social/github.png`와
 Simple Icons GitHub SVG는 현재 런타임 매핑이 아닌 이전 파일입니다.
 
-## 나머지 23개 기본값
+## 선택기에서 내보낸 로고 가져오기
 
-Notion을 포함한 나머지 23개도
-`assets/social/<id>.png`를 기본값으로 갖습니다. 이 파일들은 pinned Simple
-Icons SVG를 패키지 foreground 색상으로 래스터화한 식별용 기본값이며
-provider-supplied 자산이나 공식 로그인 컨트롤이 아닙니다. Simple Icons
-저장소 라이선스, 개별 아이콘 저작권, 상표 식별 사용, 변형, 패키지 재배포는
-각각 별도 조건입니다.
+[카탈로그](../landing/logo-catalog.json)에서 Reddit, WeChat, Pinterest, VK,
+PlayStation, Nintendo, Xbox는 Simple Icons 기반의 미리보기를 사용합니다.
+상표 사용 조건과 개별 파일의 변형·재배포 조건은 따로 확인하세요.
 
-완성형 버튼, SDK, 생성기, QR 제어만 제공되는 서비스는 작은 로고 슬롯 때문에
-그 표면을 잘라내지 않았습니다. 29개 전수 판단은
-[공식 원본 교체 매트릭스](../research/logo-catalog-plan.md#기존-thirdparty-29개-전수-교체-매트릭스)에
-기록했습니다.
+- `direct`는 `logo.downloadUrl`에서 받은 파일과 `downloadSha256`을 대조합니다.
+- `source-page`의 다운로드 URL은 `null`입니다. `sourcePage`에서 원본 팩을
+  구하고 선택한 멤버의 SHA-256을 확인합니다. `previewUrl`로 대체하지 않습니다.
+
+자세한 필드와 처리 순서는 [선택기 자산 계약](LANDING_ASSETS.md)을 참고하세요.
 
 ## 자산 선택
 

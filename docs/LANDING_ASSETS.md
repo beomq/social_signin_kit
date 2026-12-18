@@ -16,11 +16,21 @@ from `asset.preview` for each of all 35 providers and exports canonical source
 metadata for the selected providers. The catalog, not the chooser script, is
 the source of truth for asset provenance.
 
+The catalog's per-provider `purpose` matches `SocialLoginProviderData.purpose`.
+It is one of `authentication`, `authorization`, `authenticationAndAuthorization`
+or `unverified`. The [consumer test](../packages/integration_example/test/chooser_catalog_test.dart)
+checks all 35 entries. The [integration checklist](AUTH_INTEGRATION.md) uses
+this classification and the selected platform and auth service to generate
+`social-login-integration.md`. It uses the same order and callback names as the
+Dart export. The top-level `purpose` of the JSON v2 manifest still describes
+the handoff itself. No provider credentials are collected.
+
 Each catalog entry has this shape:
 
 ```json
 {
   "id": "providerEnumName",
+  "purpose": "authentication",
   "name": "Provider",
   "background": "#000000",
   "foreground": "#ffffff",

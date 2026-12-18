@@ -9,12 +9,12 @@
 SocialButton(
   social: Social.notion,
   logo: 'assets/brand/notion.png',
-  onPressed: startNotionSignIn,
+  onPressed: connectNotionWorkspace,
   shape: SocialButtonShape.rounded,
   appearance: SocialButtonAppearance.providerDefault,
   size: 48,
   locale: const Locale('ko'),
-  label: 'Notion으로 계속',
+  label: 'Notion 워크스페이스 연결',
 )
 ```
 

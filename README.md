@@ -6,6 +6,10 @@ your app. Your app owns OAuth, tokens, network requests, and loading state.
 
 [Live selector](https://beomq.github.io/social_signin_kit/landing/index.html) | [GitHub](https://github.com/beomq/social_signin_kit) | [pub.dev](https://pub.dev/packages/social_signin_kit)
 
+For a new authentication flow, see the [optional SDK modules and working examples](https://github.com/beomq/social_signin_kit/tree/main/packages).
+The UI package keeps its Flutter-only dependency. Install each SDK module
+separately from a pinned Git revision or a local checkout.
+
 > This package provides provider style presets and Korean/English labels, not
 > official certification. It does not bundle brand logos. Supply an image your
 > app is permitted to use through the required `logo` asset path. The presets
@@ -81,16 +85,43 @@ are repository references, not bundled assets or permission to use a logo.
 import 'package:flutter/material.dart';
 import 'package:social_signin_kit/social_signin_kit.dart';
 
-SocialButton(
-  social: Social.notion,
-  logo: 'assets/brand/notion.png',
-  onPressed: startNotionSignIn,
-)
+Widget googleButton({required VoidCallback? onPressed, bool busy = false}) {
+  return SocialButton(
+    social: Social.google,
+    logo: 'assets/brand/google.png',
+    isLoading: busy,
+    onPressed: onPressed,
+  );
+}
 ```
 
-`social`, `logo`, and `onPressed` are required. Pass `null` to `onPressed` to
-disable the button. The callback names in these examples stand for your app's
-existing authentication functions; the package does not implement them.
+Call `googleButton(onPressed: handleGooglePressed, busy: signingIn)` with
+your app's handler and loading state. Pass `null` to disable an unavailable
+action. For a demo without a logo or account, open **Simulated sign-in** in
+the [example gallery](https://github.com/beomq/social_signin_kit/tree/main/example).
+
+## Connect to an authentication service
+
+Reuse the app's current handler if it already signs users in. Otherwise,
+[build a checklist](https://beomq.github.io/social_signin_kit/landing/index.html#integration)
+for Android, iOS or web and pick the modules you need.
+
+| Flow | Optional modules | When to continue |
+| --- | --- | --- |
+| Native Google → Firebase | Google + Firebase | Firebase accepts the ID token |
+| Apple managed by Firebase | Firebase | Firebase returns the signed-in user |
+| Kakao or Naver → Firebase on mobile | Kakao or Naver + Firebase | Your server verifies the provider and Firebase accepts its custom token |
+| Google, Apple or Kakao via browser | Supabase | The app confirms a valid Supabase session after redirect |
+
+[Dart examples](https://github.com/beomq/social_signin_kit/blob/main/packages/integration_example/lib/sign_in_actions.dart)
+also cover native Google and Apple with Supabase. On web with
+`google_sign_in_web`, use the SDK's `renderButton()` and authentication events.
+With Firebase on web, the Firebase popup is a separate flow.
+
+A tap starts a request. Keep other sign-in actions disabled during the request,
+allow retries after cancellation or failure, and navigate only once the app
+has a session. A service connection, such as granting access to a Notion
+workspace, should preserve the existing app user.
 
 ## Shapes and appearances
 
@@ -103,7 +134,7 @@ doesn't change the shape.
 SocialButton(
   social: Social.notion,
   logo: 'assets/brand/notion.png',
-  onPressed: startNotionSignIn,
+  onPressed: connectNotionWorkspace,
   shape: SocialButtonShape.pill,
 )
 ```
@@ -163,9 +194,9 @@ SocialButtonList.vertical(
       onPressed: startAppleSignIn,
     ),
     SocialButton(
-      social: Social.notion,
-      logo: 'assets/brand/notion.png',
-      onPressed: startNotionSignIn,
+      social: Social.kakao,
+      logo: 'assets/brand/kakao.png',
+      onPressed: startKakaoSignIn,
     ),
   ],
 )
@@ -214,9 +245,9 @@ SocialButtonList.horizontal(
       onPressed: startAppleSignIn,
     ),
     SocialButton(
-      social: Social.notion,
-      logo: 'assets/brand/notion.png',
-      onPressed: startNotionSignIn,
+      social: Social.kakao,
+      logo: 'assets/brand/kakao.png',
+      onPressed: startKakaoSignIn,
     ),
   ],
 )
@@ -232,9 +263,9 @@ explicitly to override that choice, or supply `label` to override the preset:
 SocialButton(
   social: Social.notion,
   logo: 'assets/brand/notion.png',
-  onPressed: startNotionSignIn,
+  onPressed: connectNotionWorkspace,
   locale: const Locale('en'),
-  label: 'Continue with your team in Notion',
+  label: 'Connect your Notion workspace',
 )
 ```
 
@@ -250,8 +281,8 @@ MaterialApp(
   home: SocialButton(
     social: Social.notion,
     logo: 'assets/brand/notion.png',
-    label: 'auth.continue_with_notion'.tr(),
-    onPressed: startNotionSignIn,
+    label: 'connections.connect_notion'.tr(),
+    onPressed: connectNotionWorkspace,
   ),
 )
 ```
@@ -320,6 +351,8 @@ The selector supports:
 - Dart snippets with explicit app-owned logo paths and wide logo ratios for
   labelled buttons.
 - Agent instructions and a JSON handoff manifest.
+- A separate Markdown checklist matching the callbacks, order, platform and
+  authentication service. The JSON asset contract stays at schema version 2.
 
 Exported instructions ask the consuming app to use an existing package
 dependency instead of inventing versions or repository URLs. The manifest
@@ -363,7 +396,8 @@ create OAuth, token, or redirect handling.
 - [Troubleshooting](https://github.com/beomq/social_signin_kit/blob/main/docs/TROUBLESHOOTING.md)
 - [Migration from the compatibility API](https://github.com/beomq/social_signin_kit/blob/main/docs/MIGRATION.md)
 - [Provider sources and limitations](https://github.com/beomq/social_signin_kit/blob/main/docs/PROVIDER_GUIDE.md)
-- [Appearance and shape references](https://github.com/beomq/social_signin_kit/blob/main/research/theme-shape-support.md)
+- [Login integration and troubleshooting (한국어)](https://github.com/beomq/social_signin_kit/blob/main/docs/AUTH_INTEGRATION.md)
+- [Optional modules and installation](https://github.com/beomq/social_signin_kit/tree/main/packages)
 - [Agent integration instructions](https://github.com/beomq/social_signin_kit/blob/main/docs/AGENT_SETUP.md)
 - [Web selector asset contract](https://github.com/beomq/social_signin_kit/blob/main/docs/LANDING_ASSETS.md)
 
