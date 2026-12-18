@@ -72,6 +72,10 @@ logo asset. Await `GoogleSignIn.instance.initialize()` once at startup with the
 client configuration for your app. In the login screen's `State`, use the same
 guard across all sign-in buttons. This example assumes the app's existing
 Firebase auth listener handles navigation.
+If the account can change while the screen stays mounted, also check the
+attempt ID before exchanging credentials, as in the
+[combined example](integration_example/README.md). Serialize session changes
+in the app's auth service so a second request waits for an ongoing exchange.
 
 ```dart
 import 'package:flutter/material.dart';

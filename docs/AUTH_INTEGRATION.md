@@ -40,12 +40,19 @@ dependencies:
 import 'package:social_signin_kit_google/social_signin_kit_google.dart';
 import 'package:social_signin_kit_firebase/social_signin_kit_firebase.dart';
 
-Future<UserCredential?> googleWithFirebase(FirebaseSignInAdapter firebase) async {
+Future<UserCredential?> googleWithFirebase(
+  FirebaseSignInAdapter firebase, {
+  required bool Function() isCurrent,
+}) async {
   final result = await GoogleSignInAdapter().signIn();
-  if (result == null) return null;
+  if (result == null || !isCurrent()) return null;
   return firebase.signInWithGoogleIdToken(result.idToken);
 }
 ```
+
+앱에서 버튼을 누를 때 요청 번호를 저장하고 `isCurrent: () => mounted && attempt == activeAttempt`를 넘긴다. 여기서 `attempt`는 이번 요청 번호이고 `activeAttempt`는 로그인 화면이나 인증 서비스가 관리하는 최신 번호다. 취소·로그아웃·계정 전환 때도 최신 번호를 바꾼다. 조합 예제는 제공자 응답을 받은 직후와 카카오·네이버용 서버가 커스텀 토큰을 돌려준 직후에 이 조건을 확인한다. 더 이상 유효하지 않은 요청은 다음 단계를 실행하지 않고 `null`을 반환한다.
+
+이미 호출한 Firebase·Supabase 로그인은 이 검사로 취소할 수 없다. 인증 서비스에서 세션을 바꾸는 작업을 한 번에 하나씩 실행하고, 완료 후에도 현재 계정과 요청을 확인한 뒤 이동한다.
 
 모바일 제공자 모듈은 SDK에서 취소 또는 로그아웃을 명시하면 `null`을 반환한다. 네이버 iOS와 Apple 웹처럼 창 닫기가 오류로 전달될 수도 있다. 오류 메시지 문자열로 취소를 추측하지 않는다. Firebase와 Supabase의 예외는 앱에서 처리한다. 토큰과 개인정보는 화면, 오류 보고서, 로그에 남기지 않는다.
 

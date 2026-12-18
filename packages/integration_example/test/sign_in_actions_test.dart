@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:firebase_auth/firebase_auth.dart' show FirebaseAuth;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -40,15 +42,14 @@ void main() {
       await naverWithFirebase(
         FirebaseSignInAdapter(auth),
         (_) async => fail('No credential to exchange'),
+        isCurrent: () => true,
       ),
       isNull,
     );
     verifyNever(() => auth.signInWithCustomToken(any()));
   });
 
-  test('only the token issued by the server goes to Firebase', () async {
-    final auth = _Firebase();
-    final credential = _Credential();
+  void stubNaverLogin() {
     messenger.setMockMethodCallHandler(
       naver,
       (_) async => {
@@ -61,33 +62,74 @@ void main() {
         },
       },
     );
+  }
+
+  test('leaving while Naver is open skips the server and Firebase', () async {
+    stubNaverLogin();
+    final auth = _Firebase();
+    var current = true;
+    final result = naverWithFirebase(
+      FirebaseSignInAdapter(auth),
+      (_) async => fail('The attempt has ended'),
+      isCurrent: () => current,
+    );
+    current = false;
+    expect(await result, isNull);
+    verifyNever(() => auth.signInWithCustomToken(any()));
+  });
+
+  test('a late token cannot replace the new account in Firebase', () async {
+    stubNaverLogin();
+    final auth = _Firebase();
+    final started = Completer<void>();
+    final token = Completer<String>();
+    var currentAttempt = 1;
+    final request = currentAttempt;
+    when(
+      () => auth.signInWithCustomToken(any()),
+    ).thenAnswer((_) async => _Credential());
+    final result = naverWithFirebase(FirebaseSignInAdapter(auth), (_) {
+      started.complete();
+      return token.future;
+    }, isCurrent: () => request == currentAttempt);
+    await started.future;
+    currentAttempt++;
+    token.complete('stale-token');
+    expect(await result, isNull);
+    verifyNever(() => auth.signInWithCustomToken(any()));
+  });
+
+  test('only the token issued by the server goes to Firebase', () async {
+    stubNaverLogin();
+    final auth = _Firebase();
+    final credential = _Credential();
     when(
       () => auth.signInWithCustomToken('from-server'),
     ).thenAnswer((_) async => credential);
     final firebase = FirebaseSignInAdapter(auth);
     await expectLater(
-      naverWithFirebase(firebase, (_) async => throw StateError('rejected')),
+      naverWithFirebase(
+        firebase,
+        (_) async => throw StateError('rejected'),
+        isCurrent: () => true,
+      ),
       throwsStateError,
     );
     verifyNever(() => auth.signInWithCustomToken(any()));
     final result = await naverWithFirebase(firebase, (accessToken) async {
       expect(accessToken, 'naver-access');
       return 'from-server';
-    });
+    }, isCurrent: () => true);
     expect(result, same(credential));
     verify(() => auth.signInWithCustomToken('from-server')).called(1);
   });
 
-  test('Apple credential and original nonce reach Supabase together', () async {
+  void stubAppleLogin({void Function(String)? onNonce}) {
     debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
     addTearDown(() => debugDefaultTargetPlatformOverride = null);
-    final auth = _Supabase();
-    final session = _Session();
-    when(() => session.user).thenReturn(_User());
-    late String hashedNonce;
     messenger.setMockMethodCallHandler(apple, (call) async {
       final request = (call.arguments as List).single;
-      hashedNonce = request['nonce'] as String;
+      onNonce?.call(request['nonce'] as String);
       return {
         'type': 'appleid',
         'state': request['state'],
@@ -95,6 +137,33 @@ void main() {
         'authorizationCode': 'code',
       };
     });
+  }
+
+  test('a superseded Apple request skips Supabase', () async {
+    stubAppleLogin();
+    final auth = _Supabase();
+    var current = true;
+    final result = appleWithSupabase(
+      SupabaseSignInAdapter(auth),
+      isCurrent: () => current,
+    );
+    current = false;
+    expect(await result, isNull);
+    verifyNever(
+      () => auth.signInWithIdToken(
+        provider: OAuthProvider.apple,
+        idToken: any(named: 'idToken'),
+        nonce: any(named: 'nonce'),
+      ),
+    );
+  });
+
+  test('Apple credential and original nonce reach Supabase together', () async {
+    late String hashedNonce;
+    stubAppleLogin(onNonce: (value) => hashedNonce = value);
+    final auth = _Supabase();
+    final session = _Session();
+    when(() => session.user).thenReturn(_User());
     when(
       () => auth.signInWithIdToken(
         provider: OAuthProvider.apple,
@@ -102,7 +171,13 @@ void main() {
         nonce: any(named: 'nonce'),
       ),
     ).thenAnswer((_) async => supabase.AuthResponse(session: session));
-    expect(await appleWithSupabase(SupabaseSignInAdapter(auth)), same(session));
+    expect(
+      await appleWithSupabase(
+        SupabaseSignInAdapter(auth),
+        isCurrent: () => true,
+      ),
+      same(session),
+    );
     final rawNonce = verify(
       () => auth.signInWithIdToken(
         provider: OAuthProvider.apple,

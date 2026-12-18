@@ -9,6 +9,13 @@ result to Firebase or Supabase. Copy only the functions your app needs.
 - `kakaoWithFirebase` and `naverWithFirebase` accept an app-supplied server
   request. The server verifies the credential before issuing a custom token.
 
+Pass `isCurrent` to each function. For example, when the screen owns a request,
+capture its ID on tap and pass `isCurrent: () => mounted && id == activeId`.
+Invalidate that ID on cancellation, logout or account change. An obsolete
+result returns `null` before the next server or SDK call. Serialize changes to
+the shared session in the app's auth service. These checks cannot cancel an
+exchange already sent to Firebase or Supabase.
+
 This is a compilation and test fixture. It uses package paths inside this
 checkout, declares all six modules to catch conflicts, and contains no project
 keys. From this directory run `fvm flutter pub get`, `fvm flutter analyze` and

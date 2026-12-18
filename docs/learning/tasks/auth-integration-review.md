@@ -42,9 +42,11 @@
 | 검증 대상 | 실행한 검사 |
 | --- | --- |
 | 기존 UI와 예제 | Flutter 3.29.2에서 루트와 예제 `fvm flutter analyze`, `fvm flutter test`, 예제 웹 릴리스 빌드 |
-| 여섯 모듈과 조합 예제 | Flutter 3.47.9에서 각 패키지 설치·분석·테스트, Firebase Chrome 테스트. Google은 Flutter 3.29.2에서도 별도 점검 |
-| 선택기 | `node --test landing/test/*.test.mjs` 및 Chrome 320·375·1280px에서 키보드 재정렬, 한영 전환, 선택 해제와 실제 Markdown 다운로드 확인 |
+| 여섯 모듈과 조합 예제 | Flutter 3.47.9에서 각 패키지 설치·분석·테스트, Firebase·Supabase Chrome 테스트. Google은 Flutter 3.29.2에서도 별도 점검 |
+| 선택기 | `node --test landing/test/*.test.mjs` 및 Chrome 320·375·1280px에서 키보드 재정렬, 한영 전환, 선택 해제와 실제 Markdown 다운로드 확인. 구버전 카탈로그와 연동 스크립트 오류에서도 기존 내보내기 확인 |
 | 모의 로그인 | 웹 갤러리에서 서버 거절 → 취소 → 성공 → 모의 로그아웃 순서로 실행. 시도 3회와 세션 발급 1회를 확인 |
+
+**늦은 응답 재현** — [네이버 조합 테스트](../../../packages/integration_example/test/sign_in_actions_test.dart)에서 서버 응답을 보류한 뒤 요청 번호를 바꿨다. 기존 예제는 늦게 받은 토큰으로 Firebase를 호출했다. 이제 `isCurrent`가 거짓이면 다음 호출을 생략한다. 이미 시작한 SDK 호출까지 취소되지는 않으므로 계정 전환과 로그인 순서는 앱에서 관리해야 한다.
 
 **직접 확인할 내용** — `example/`에서 `fvm flutter run -d chrome`을 실행하고 **모의 로그인**을 펼친다. Google을 누르고 서버 거절을 고른 뒤 카카오로 재시도한다. 어느 시점에 세션 수가 늘어나는지, 먼저 누른 버튼의 결과가 나중 요청을 덮을 수 있는지 [위젯 테스트](../../../example/test/sign_in_demo_test.dart)와 대조한다.
 
