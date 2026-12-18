@@ -50,16 +50,16 @@ dependencies:
     path: ../social_signin_kit/packages/social_signin_kit_firebase
 ```
 
-For Git, replace each local path with a Git dependency. Replace
-`<commit-sha>` with a reviewed revision containing the module. Use the same
-revision for every module from this repository.
+For Git, [generate the entries for your selection](https://beomq.github.io/social_signin_kit/landing/index.html?lang=en#integration)
+or use this Google example. The revision below contains all six SDK modules.
+Pin each module to the same reviewed commit.
 
 ```yaml
 dependencies:
   social_signin_kit_google:
     git:
       url: https://github.com/beomq/social_signin_kit.git
-      ref: <commit-sha>
+      ref: 6672cda2d187c1ad94ff5a92c61aa3f202a3643c
       path: packages/social_signin_kit_google
 ```
 

@@ -2,7 +2,7 @@
 
 2026-12-18 · [검토한 배포본 0.2.1](https://pub.dev/packages/social_signin_kit/versions/0.2.1) · [변경 전 소스](https://github.com/beomq/social_signin_kit/tree/0a59d784ecc01bcc93889ff7366c11ba7d186d02)
 
-**진행 단계** — 기존 동작 확인과 선택형 모듈 구현을 마치고 자동 검증과 리뷰를 진행했다. 처음에는 문서만 검토했고 후속 요청에서 Google·Apple·카카오·네이버와 Firebase·Supabase를 한 번에 분리하기로 했다. 작업 범위는 PR과 검사까지다. 직접 사용해 본 결과와 운영 준비 여부는 별도로 확인해야 한다.
+**진행 단계** — 처음에는 문서만 검토했고 후속 요청에서 Google·Apple·카카오·네이버와 Firebase·Supabase를 각각 분리했다. PR 검토 후 사용자가 README와 랜딩페이지 개선, 검사 후 머지와 워크트리 정리까지 요청했다. 머지하면 GitHub Pages 배포가 시작된다. pub.dev 게시와 버전 변경은 이번 범위에서 제외했다.
 
 [한국어 연동 가이드](../../AUTH_INTEGRATION.md) · [모듈 설치](../../../packages/README.md) · [인증 서비스 조합 예제](../../../packages/integration_example/lib/sign_in_actions.dart)
 
@@ -12,7 +12,7 @@
 | --- | --- | --- |
 | 첫 버튼의 `startNotionSignIn` 예시가 총 7개 문서에 16번 나왔다. Notion은 워크스페이스 권한 요청이다. | 첫 로그인 예시는 Google로 바꾸고 Notion은 `connectNotionWorkspace`로 분리했다. | 연결 거절 뒤에도 앱 회원이 유지된다. |
 | [버튼](../../../lib/src/social_login_button.dart)은 `VoidCallback?`을 호출한다. 진행 상태는 앱이 전달한다. | [모의 로그인](../../../example/lib/sign_in_demo.dart)에서 요청 중 다른 버튼을 막고 서버 거절과 세션 발급을 구분한다. | 교차 탭도 요청 한 건으로 끝난다. 실패 후 재시도할 수 있다. |
-| [선택기](../../../landing/chooser.js)는 콜백 이름과 자산 정보만 전달했다. | [체크리스트 생성기](../../../landing/integration.js)가 같은 순서와 콜백에 플랫폼별 설정과 완료 조건을 붙인다. | Markdown만 추가되고 JSON v2의 필드 의미는 유지된다. |
+| [선택기](../../../landing/chooser.js)는 콜백 이름과 자산 정보만 전달했다. | [체크리스트 생성기](../../../landing/integration.js)가 같은 순서와 콜백에 플랫폼별 설정과 완료 조건을 붙인다. | 복사한 YAML이 Markdown의 설정과 일치하고 JSON v2의 필드 의미는 유지된다. |
 | 로고 안내에 기본 번들이 있는 것처럼 적힌 곳이 있었다. 배포본 26개 파일에는 로고와 `docs/`가 없었다. | [자산 안내](../../ASSETS.md)와 [에이전트 프롬프트](../../AGENT_SETUP.md)에서 직접 다운로드와 출처 페이지 경로를 나눴다. | `source-page`의 `null` URL을 내려받거나 미리보기 PNG로 대체하지 않는다. |
 
 [제공자 정의](../../../lib/src/social_login_provider.dart)의 35개 항목은 인증 12개, 권한 부여 8개, 둘 다 14개, 미확인 1개다. [대조 테스트](../../../packages/integration_example/test/chooser_catalog_test.dart)가 모든 항목을 확인한다. Nintendo처럼 용도가 미확인인 경우 버튼 문구만 보고 지원한다고 판단하지 않는다.
@@ -46,6 +46,7 @@
 | 별도 앱에 설치 | pub.dev의 0.2.1과 Git의 여섯 모듈로 Android 디버그 APK, iOS 시뮬레이터 앱과 웹 릴리스 빌드. iOS 26.5와 Chrome에서 35개 제공자와 조합 함수 6개가 표시되는 첫 화면 확인 |
 | 선택기 | `node --test landing/test/*.test.mjs` 및 Chrome 320·375·1280px에서 키보드 재정렬, 한영 전환, 선택 해제와 실제 Markdown 다운로드 확인. 구버전 카탈로그와 연동 스크립트 오류에서도 기존 내보내기 확인 |
 | 모의 로그인 | 웹 갤러리에서 서버 거절 → 취소 → 성공 → 모의 로그아웃 순서로 실행. 시도 3회와 세션 발급 1회를 확인 |
+| README와 설치 설정 | 공개 0.2.1을 설치한 앱에서 예제 2개의 위젯 테스트 통과. 선택기에서 복사한 Git과 로컬 YAML을 각각 별도 앱에서 설치·분석. 검색으로 가린 항목도 미리보기와 내보내기에 유지됨을 확인 |
 
 **모듈 선택과 빌드 조건** — Google만 설치한 Flutter 3.29.2 앱은 `google_sign_in_android` 7.2.1을, 여섯 모듈을 설치한 3.47.9 앱은 7.2.20을 가져왔다. 두 앱은 Flutter 버전과 의존성 구성이 모두 다르다. 앱의 `pubspec.lock`과 플랫폼 빌드 결과를 함께 확인한다. 여섯 모듈을 넣은 Android 빌드에서는 [네이버 플러그인의 Kotlin 경고](../../../packages/social_signin_kit_naver/README.md)가 나왔다.
 
@@ -55,4 +56,4 @@
 
 **장애 확인 순서** — [콜백과 진행 상태](../../STATES.md) → 제공자 콘솔과 앱 식별자 → 복귀 주소와 딥 링크 → 서버 검증과 세션 → 화면 이동 구독자를 확인한다. 새 모듈에서 문제가 생기면 해당 콜백을 기존 앱 함수로 되돌리거나 `null`로 비활성화할 수 있다.
 
-**미확인** — 사용자의 직접 실습과 이해, 실제 계정·실기기에서의 인증 및 계정 전환, 서버별 회원 정책, 로고 사용 허가와 제공자 검수. 테스트의 SDK 응답과 서버는 대역이다. 머지와 배포는 이 검증에 포함하지 않는다.
+**미확인** — 사용자의 직접 실습과 이해, 실제 계정·실기기에서의 인증 및 계정 전환, 서버별 회원 정책, 로고 사용 허가와 제공자 검수. 테스트의 SDK 응답과 서버는 대역이다. PR 검사와 Pages 배포 결과는 GitHub Actions에서 별도로 확인한다.

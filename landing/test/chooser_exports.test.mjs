@@ -23,18 +23,7 @@ const messages = {
   appearanceName: (appearance) => appearance,
   appearanceFallback: () => "",
 };
-const generate = runInNewContext(integration + "\n" + chooser + `
-  (catalog, ids, appearance, shape, platform = "android", backend = "undecided", language = "en") => {
-    assertCatalog(catalog);
-    state.byId = new Map(catalog.map(provider => [provider.id, provider]));
-    state.selectedIds = ids;
-    state.requestedAppearance = appearance;
-    state.requestedShape = shape;
-    locale = language;
-    const manifest = buildManifest(buildDart());
-    return { manifest, handoff: buildAgentHandoff(manifest), ...buildIntegrationPlan(platform, backend) };
-  }
-`, {
+const context = {
   URL,
   window: { siteI18n: { locale: "en", chooserMessages: messages }, addEventListener() {} },
   document: {
@@ -43,7 +32,19 @@ const generate = runInNewContext(integration + "\n" + chooser + `
     querySelectorAll: () => [],
   },
   fetch: () => new Promise(() => {}),
-});
+};
+const generate = runInNewContext(integration + "\n" + chooser + `
+  (catalog, ids, appearance, shape, platform = "android", backend = "undecided", language = "en", source = "path") => {
+    assertCatalog(catalog);
+    state.byId = new Map(catalog.map(provider => [provider.id, provider]));
+    state.selectedIds = ids;
+    state.requestedAppearance = appearance;
+    state.requestedShape = shape;
+    locale = language;
+    const manifest = buildManifest(buildDart());
+    return { manifest, handoff: buildAgentHandoff(manifest), ...buildIntegrationPlan(platform, backend, source) };
+  }
+`, context);
 
 test("each archive export includes the hash of its selected PNG member", () => {
   const ids = catalog.map(provider => provider.id);
@@ -201,6 +202,80 @@ test("a checkout example installs each selected SDK module once and omits unused
     assert.equal(markdown.includes("dependencies:"), names.length > 0);
   }
   assert.doesNotMatch(plan(["notion", "nintendo"], "ios", "custom").markdown, /dependencies:/);
+});
+
+test("copying or downloading the install block uses the same pinned SDKs in selection order", () => {
+  const ids = ["google", "apple", "kakao", "naver", "notion"];
+  const expected = ["google", "firebase", "kakao", "naver"];
+  for (const language of ["en", "ko"]) {
+    const git = generate(catalog, ids, "light", "rounded", "android", "firebase", language, "git");
+    const path = generate(catalog, ids, "light", "rounded", "android", "firebase", language, "path");
+    assert.deepEqual(git.manifest, path.manifest);
+    assert.equal(git.handoff, path.handoff);
+    assert.deepEqual(git.rows, path.rows);
+    for (const result of [git, path]) {
+      assert.ok(result.markdown.includes("```yaml\n" + result.yaml + "\n```"));
+      assert.deepEqual(Array.from(result.yaml.matchAll(/^  social_signin_kit_(\w+):$/gm), m => m[1]), expected);
+      assert.match(result.yaml, /^dependencies:\n  social_signin_kit: \^0\.2\.1\n/);
+    }
+    const refs = Array.from(git.yaml.matchAll(/^      ref: ([0-9a-f]{40})$/gm), m => m[1]);
+    assert.equal(refs.length, expected.length);
+    assert.equal(new Set(refs).size, 1);
+    assert.equal(git.yaml.match(/url: https:\/\/github\.com\/beomq\/social_signin_kit\.git/g).length, expected.length);
+    assert.deepEqual(Array.from(git.yaml.matchAll(/^      path: packages\/social_signin_kit_(\w+)$/gm), m => m[1]), expected);
+    assert.doesNotMatch(git.yaml, /\.\.\//);
+    assert.doesNotMatch(path.yaml, /git:|ref:|url:/);
+  }
+});
+
+test("no install snippet for an empty selection or a flow without an adapter", () => {
+  for (const [ids, backend] of [[[], "firebase"], [["notion"], "custom"], [["naver"], "supabase"], [["google"], "undecided"]]) {
+    const result = generate(catalog, ids, "light", "rounded", "ios", backend, "en", "git");
+    assert.equal(result.yaml, "");
+    assert.doesNotMatch(result.markdown, /dependencies:/);
+  }
+});
+
+test("provider search accepts English, Korean and spaced names", () => {
+  const find = query => catalog.filter(p => context.matchesProvider(p, query)).map(p => p.id);
+  assert.deepEqual(find("  GoogLE  "), ["google"]);
+  assert.deepEqual(find("구글"), ["google"]);
+  assert.deepEqual(find("네이버"), ["naver"]);
+  assert.deepEqual(find("kakao"), ["kakao"]);
+  assert.deepEqual(find("Epic Games"), ["epicGames"]);
+  assert.deepEqual(find("no providers match"), []);
+  assert.equal(find("  ").length, 35);
+});
+
+test("search and selected-only filters leave hidden providers in every export", () => {
+  const ids = ["apple", "google", "kakao"];
+  const before = generate(catalog, ids, "light", "rounded", "ios", "firebase");
+  const choices = catalog.map(p => ({ dataset: { providerId: p.id } }));
+  const filter = runInNewContext(`
+    (choices, query, checked) => {
+      state.catalog = [...state.byId.values()];
+      elements.providerGrid = { children: choices };
+      elements.search = { value: query };
+      elements.selectedOnly = { checked };
+      elements.noMatches = { hidden: true };
+      filterProviders();
+      return { empty: !elements.noMatches.hidden, exports: buildManifest(buildDart()),
+        plan: buildIntegrationPlan("ios", "firebase", "path") };
+    }
+  `, context);
+  for (const [query, selectedOnly, visible] of [
+    ["구글", true, ["google"]],
+    ["네이버", true, []],
+    ["", true, ["apple", "google", "kakao"]],
+    ["", false, catalog.map(p => p.id)],
+  ]) {
+    const result = filter(choices, query, selectedOnly);
+    const shown = choices.filter(label => !label.hidden).map(label => label.dataset.providerId);
+    assert.deepEqual(shown.sort(), visible.sort());
+    assert.equal(result.empty, visible.length === 0);
+    assert.deepEqual(result.exports, before.manifest);
+    assert.equal(result.plan.markdown, before.markdown);
+  }
 });
 
 test("web Google, hosted OAuth and unsupported combinations have distinct instructions", () => {

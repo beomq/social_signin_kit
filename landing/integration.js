@@ -1,7 +1,7 @@
 // Keep setup advice out of the v2 asset manifest. A provider's purpose is
 // independent of whether this repository has an SDK adapter for a given app.
-window.signInIntegration = function ({ providers, platform, backend, locale }) {
-  if (!providers.length) return { rows: [], markdown: "" };
+window.signInIntegration = function ({ providers, platform, backend, locale, source }) {
+  if (!providers.length) return { rows: [], markdown: "", yaml: "" };
 
   const t = (en, ko) => locale === "ko" ? ko : en;
   const web = platform === "web";
@@ -183,16 +183,31 @@ window.signInIntegration = function ({ providers, platform, backend, locale }) {
     " · [" + t("Integration guide", "연동 가이드") + "](" + repository + "/blob/main/docs/AUTH_INTEGRATION.md)",
   ];
   const modules = new Set(rows.flatMap(row => row.modules));
+  let yaml = "";
+  let installNote = "";
   if (modules.size) {
-    lines.push("", "## " + t("Local checkout", "로컬 모듈 설치"), "",
-      t("This example assumes the repository is next to the app in a directory named social_signin_kit. Merge the missing entries into pubspec.yaml and adjust the paths.",
-        "앱 옆에 social_signin_kit 폴더로 저장소를 받은 예시다. 앱의 pubspec.yaml에 필요한 항목만 추가하고 실제 경로에 맞춘다."),
-      "", "```yaml", "dependencies:", "  social_signin_kit: ^0.2.1");
+    // Pin the six modules to one revision tested with the published UI.
+    const revision = "6672cda2d187c1ad94ff5a92c61aa3f202a3643c";
+    const git = source === "git";
+    const dependencies = ["dependencies:", "  social_signin_kit: ^0.2.1"];
     for (const id of modules) {
       const name = "social_signin_kit_" + id;
-      lines.push("  " + name + ":", "    path: ../social_signin_kit/packages/" + name);
+      dependencies.push("  " + name + ":");
+      if (git) {
+        dependencies.push("    git:", "      url: " + repository + ".git",
+          "      ref: " + revision, "      path: packages/" + name);
+      } else {
+        dependencies.push("    path: ../social_signin_kit/packages/" + name);
+      }
     }
-    lines.push("```", "", t("Run `fvm flutter pub get` in the app and initialize each SDK once.",
+    yaml = dependencies.join("\n");
+    installNote = git
+      ? t("Add missing entries to pubspec.yaml. The UI comes from pub.dev. Each optional module uses the same Git commit.",
+          "pubspec.yaml에 필요한 항목만 추가하세요. 버튼은 pub.dev에서, 선택한 모듈은 같은 Git 커밋에서 가져옵니다.")
+      : t("This assumes a social_signin_kit checkout next to the app. Adjust the paths in pubspec.yaml to match your folders.",
+          "앱 옆에 social_signin_kit 폴더로 저장소를 받은 예시입니다. pubspec.yaml의 경로를 실제 위치에 맞추세요.");
+    lines.push("", "## " + (git ? t("Install from Git", "Git으로 설치") : t("Local checkout", "로컬 모듈 설치")),
+      "", installNote, "", "```yaml", yaml, "```", "", t("Run `fvm flutter pub get` in the app and initialize each SDK once.",
       "앱에서 `fvm flutter pub get`을 실행하고 사용하는 SDK를 한 번씩 초기화한다."));
   }
   for (const row of rows) {
@@ -212,5 +227,5 @@ window.signInIntegration = function ({ providers, platform, backend, locale }) {
                   "대상 기기에서 취소, 거절, 복귀, 재시도와 화면 이탈을 확인한다. 이전 요청의 뒤늦은 결과는 무시한다."),
     "- [ ] " + t("Keep tokens, codes, secrets and callback URLs out of logs and handoffs.",
                   "토큰, 인가 코드, 비밀키와 전체 콜백 URL을 로그나 전달문에 남기지 않는다."), "");
-  return { rows, markdown: lines.join("\n") };
+  return { rows, markdown: lines.join("\n"), yaml, installNote };
 };

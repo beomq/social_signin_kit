@@ -10,7 +10,13 @@ Google 계정을 골라도 Firebase나 우리 서버가 인증을 거절하면 �
 
 ## 모듈 고르기
 
-[선택기 03 연동](https://beomq.github.io/social_signin_kit/landing/index.html?lang=ko#integration)에서 플랫폼과 인증 방식을 고르면 선택한 버튼 순서대로 `social-login-integration.md`를 받을 수 있다. 지원하는 경로에는 필요한 모듈만 모은 `pubspec.yaml` 예시도 들어 있다. 앱의 기존 로그인 함수를 재사용한다면 추가 패키지는 필요 없다.
+기존 로그인 함수를 재사용하는 앱은 버튼의 `onPressed`에 해당 함수를 연결하면 된다. 새로 연동한다면 [버튼 선택기](https://beomq.github.io/social_signin_kit/landing/index.html?lang=ko)에서 다음 순서로 설치 설정을 만든다.
+
+1. **버튼 선택**에서 서비스를 검색해 추가하고 미리보기에서 순서를 바꾼다. 검색은 목록만 좁힌다. 내보낼 서비스는 **선택한 항목만**으로 확인한다.
+2. **Dart 코드**에서 위젯 코드를 복사한다. 로고 파일은 사용 권한을 확인하고 앱에 직접 등록한다.
+3. **[SDK 연동](https://beomq.github.io/social_signin_kit/landing/index.html?lang=ko#integration)**에서 플랫폼과 인증 방식을 고른다. 필요한 모듈이 있으면 Git 커밋 고정과 로컬 경로 중 하나를 선택해 YAML을 복사한다. 기존 `dependencies` 아래에 빠진 항목만 추가한다.
+
+`social-login-integration.md`에는 화면에서 복사한 것과 같은 설정과 서비스별 확인 순서가 들어 있다. 인증 방식이 미정이거나 해당 조합을 지원하는 모듈이 없으면 설치 예시를 생략한다.
 
 | 원하는 경로 | 설치할 모듈 | 앱에서 호출할 함수 |
 | --- | --- | --- |

@@ -25,6 +25,13 @@ this classification and the selected platform and auth service to generate
 Dart export. The top-level `purpose` of the JSON v2 manifest still describes
 the handoff itself. No provider credentials are collected.
 
+Search and the **Selected only** filter affect the picker, never the selection
+order, preview, callbacks or exports. The SDK step shows a copyable YAML block
+only when the chosen flow needs an adapter. Its Git option pins the selected
+modules to one revision. Its local option assumes a sibling checkout named
+`social_signin_kit`. The Markdown download uses the same YAML as the copy button.
+Both options leave the JSON v2 manifest and the asset handoff unchanged.
+
 An older cached catalog can omit `purpose`. A missing or unknown value disables
 SDK recommendations for that entry only. The chooser still exports Dart, JSON
 v2 and the text handoff, even when the checklist script is unavailable. Required
