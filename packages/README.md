@@ -43,7 +43,7 @@ Adjust the relative paths to reflect your checkout. The UI can stay on pub.dev.
 
 ```yaml
 dependencies:
-  social_signin_kit: ^0.2.1
+  social_signin_kit: ^0.2.2
   social_signin_kit_google:
     path: ../social_signin_kit/packages/social_signin_kit_google
   social_signin_kit_firebase:

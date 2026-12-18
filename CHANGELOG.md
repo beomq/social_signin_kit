@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.2
+
+- Try sign-in, cancellation, server rejection and retry in the example app
+  without a provider account.
+- Follow the new README quick start and preview English and Korean buttons.
+- Generate setup checklists and Git or local dependencies for six optional
+  sign-in modules in the web selector. The modules remain separate from the
+  Flutter UI package.
+- The public API, runtime dependencies and minimum SDK versions are unchanged.
+
 ## 0.2.1
 
 - Support buttons and button lists in dialogs that measure intrinsic size.
