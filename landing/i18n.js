@@ -431,61 +431,6 @@
     }
   };
 
-  const providerAssetCopyCorrections = {
-    en: [
-      [
-        "<code>assets/social/x.png</code>, a pinned Simple Icons-derived package PNG; it is not provider-supplied or an official login control.",
-        "<code>assets/social/x.png</code>, the unchanged official <code>logo-white.png</code> member from X's public toolkit ZIP. File origin does not make the shared button an official X authentication control.",
-      ],
-      [
-        "<code>assets/social/linkedin.png</code>, a pinned Simple Icons-derived package PNG; it is not provider-supplied or an official login control.",
-        "<code>assets/social/linkedin.png</code>, the unchanged official <code>in-logo/InBug-White.png</code> member from LinkedIn's approved download ZIP. Package redistribution is not separately stated.",
-      ],
-      [
-        "<code>assets/social/twitch.png</code>, a pinned Simple Icons-derived package PNG; it is not provider-supplied or an official login control.",
-        "<code>assets/social/twitch.png</code>, the unchanged official flat white Glitch PNG from <code>Twitch-Brand.zip</code>. Authentication-package redistribution remains permission-sensitive.",
-      ],
-      [
-        "<code>assets/social/spotify.png</code>, a pinned Simple Icons-derived package PNG; it is not provider-supplied or an official login control.",
-        "<code>assets/social/spotify.png</code>, a faithful 128×128 rasterization of Spotify's official black monochrome <code>icon2.svg</code>; source colors and composition are unchanged.",
-      ],
-      [
-        "<li>A circular wrapper conflicts with the current app-logomark rule against an additional container.</li>",
-        "<li><strong>Current bundle:</strong> <code>assets/social/bitbucket.png</code>, the unchanged official app-icon PNG member. File origin does not make the shared button an official OAuth control.</li><li>A circular wrapper conflicts with the current app-logomark rule against an additional container.</li>",
-      ],
-    ],
-    ko: [
-      [
-        "<code>assets/social/x.png</code>. 고정된 Simple Icons SVG에서 만든 패키지 PNG이며 제공자 원본이나 공식 로그인 컨트롤이 아닙니다.",
-        "<code>assets/social/x.png</code>. X 공개 툴킷 ZIP의 공식 <code>logo-white.png</code> 멤버를 바이트 그대로 사용합니다. 파일 출처가 공통 버튼을 공식 X 인증 컨트롤로 만들지는 않습니다.",
-      ],
-      [
-        "<code>assets/social/linkedin.png</code>. 고정된 Simple Icons SVG에서 만든 패키지 PNG이며 제공자 원본이나 공식 로그인 컨트롤이 아닙니다.",
-        "<code>assets/social/linkedin.png</code>. LinkedIn 승인 다운로드 ZIP의 공식 <code>in-logo/InBug-White.png</code> 멤버를 바이트 그대로 사용합니다. 패키지 재배포는 별도 명시가 없습니다.",
-      ],
-      [
-        "<code>assets/social/twitch.png</code>. 고정된 Simple Icons SVG에서 만든 패키지 PNG이며 제공자 원본이나 공식 로그인 컨트롤이 아닙니다.",
-        "<code>assets/social/twitch.png</code>. <code>Twitch-Brand.zip</code>의 공식 flat white Glitch PNG를 바이트 그대로 사용합니다. 인증 패키지 재배포 조건은 계속 permission-sensitive입니다.",
-      ],
-      [
-        "<code>assets/social/spotify.png</code>. 고정된 Simple Icons SVG에서 만든 패키지 PNG이며 제공자 원본이나 공식 로그인 컨트롤이 아닙니다.",
-        "<code>assets/social/spotify.png</code>. Spotify 공식 black monochrome <code>icon2.svg</code>를 원색과 구성을 유지해 128×128로 충실히 래스터화했습니다.",
-      ],
-      [
-        "<li>원형 래퍼는 추가 컨테이너를 금지하는 현행 앱 로고마크 규칙과 충돌한다.</li>",
-        "<li><strong>현재 번들:</strong> <code>assets/social/bitbucket.png</code>. 공식 app-icon PNG 멤버를 바이트 그대로 사용합니다. 파일 출처가 공통 버튼을 공식 OAuth 컨트롤로 만들지는 않습니다.</li><li>원형 래퍼는 추가 컨테이너를 금지하는 현행 앱 로고마크 규칙과 충돌한다.</li>",
-      ],
-    ],
-  };
-  for (const [locale, corrections] of Object.entries(providerAssetCopyCorrections)) {
-    for (const [from, to] of corrections) {
-      for (const provider of ["x", "linkedin", "twitch", "spotify", "bitbucket"]) {
-        const key = `providers.body.${provider}`;
-        translations[locale][key] = translations[locale][key].replace(from, to);
-      }
-    }
-  }
-
   const supportedLocales = new Set(["en", "ko"]);
   const page = document.body.dataset.page;
   const params = new URLSearchParams(window.location.search);
