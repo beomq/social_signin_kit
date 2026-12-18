@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:social_signin_kit_supabase/social_signin_kit_supabase.dart';
@@ -15,11 +16,11 @@ class _Launcher extends UrlLauncherPlatform {
   @override
   LinkDelegate? get linkDelegate => null;
 
-  final launches = <String>[];
+  final launches = <(String, PreferredLaunchMode)>[];
   bool opened = true;
   @override
   Future<bool> launchUrl(String url, LaunchOptions options) async {
-    launches.add(url);
+    launches.add((url, options.mode));
     return opened;
   }
 }
@@ -69,7 +70,14 @@ void main() {
       OAuthProvider.kakao,
       redirectTo: Uri.parse(redirect),
     );
-    expect(browser.launches, ['https://example.com/auth']);
+    expect(browser.launches, [
+      (
+        'https://example.com/auth',
+        kIsWeb
+            ? PreferredLaunchMode.platformDefault
+            : PreferredLaunchMode.externalApplication,
+      ),
+    ]);
     await completed;
     browser.opened = false;
     await expectLater(

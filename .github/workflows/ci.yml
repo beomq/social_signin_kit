@@ -62,3 +62,6 @@ jobs:
       - name: Verify Firebase popup routing on web
         working-directory: packages/social_signin_kit_firebase
         run: flutter test --no-pub --platform chrome
+      - name: Verify Supabase OAuth launch and session events on web
+        working-directory: packages/social_signin_kit_supabase
+        run: flutter test --no-pub --platform chrome
