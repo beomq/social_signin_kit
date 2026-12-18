@@ -170,6 +170,19 @@ window.signInIntegration = function ({ providers, platform, backend, locale }) {
     "", "[" + t("Setup and examples", "설치와 예제") + "](" + repository + "/tree/main/packages)",
     " · [" + t("Integration guide", "연동 가이드") + "](" + repository + "/blob/main/docs/AUTH_INTEGRATION.md)",
   ];
+  const modules = new Set(rows.flatMap(row => row.modules));
+  if (modules.size) {
+    lines.push("", "## " + t("Local checkout", "로컬 모듈 설치"), "",
+      t("This example assumes the repository is next to the app in a directory named social_signin_kit. Merge the missing entries into pubspec.yaml and adjust the paths.",
+        "앱 옆에 social_signin_kit 폴더로 저장소를 받은 예시다. 앱의 pubspec.yaml에 필요한 항목만 추가하고 실제 경로에 맞춘다."),
+      "", "```yaml", "dependencies:", "  social_signin_kit: ^0.2.1");
+    for (const id of modules) {
+      const name = "social_signin_kit_" + id;
+      lines.push("  " + name + ":", "    path: ../social_signin_kit/packages/" + name);
+    }
+    lines.push("```", "", t("Run `fvm flutter pub get` in the app and initialize each SDK once.",
+      "앱에서 `fvm flutter pub get`을 실행하고 사용하는 SDK를 한 번씩 초기화한다."));
+  }
   for (const row of rows) {
     lines.push("", "## " + row.name + " · " + row.purpose, "", "`" + row.callback + "` — " + row.summary);
     if (row.modules.length) {

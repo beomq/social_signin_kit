@@ -351,8 +351,9 @@ The selector supports:
 - Dart snippets with explicit app-owned logo paths and wide logo ratios for
   labelled buttons.
 - Agent instructions and a JSON handoff manifest.
-- A separate Markdown checklist matching the callbacks, order, platform and
-  authentication service. The JSON asset contract stays at schema version 2.
+- A Markdown checklist matching the callbacks, order, platform and
+  authentication service, with local dependency paths for the selected
+  modules. The JSON asset contract stays at schema version 2.
 
 Exported instructions ask the consuming app to use an existing package
 dependency instead of inventing versions or repository URLs. The manifest

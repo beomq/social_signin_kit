@@ -10,7 +10,7 @@ Google 계정을 골라도 Firebase나 우리 서버가 인증을 거절하면 �
 
 ## 모듈 고르기
 
-[선택기 03 연동](https://beomq.github.io/social_signin_kit/landing/index.html?lang=ko#integration)에서 플랫폼과 인증 방식을 고르면 선택한 버튼 순서대로 `social-login-integration.md`를 받을 수 있다. 앱의 기존 로그인 함수를 재사용한다면 추가 패키지는 필요 없다.
+[선택기 03 연동](https://beomq.github.io/social_signin_kit/landing/index.html?lang=ko#integration)에서 플랫폼과 인증 방식을 고르면 선택한 버튼 순서대로 `social-login-integration.md`를 받을 수 있다. 지원하는 경로에는 필요한 모듈만 모은 `pubspec.yaml` 예시도 들어 있다. 앱의 기존 로그인 함수를 재사용한다면 추가 패키지는 필요 없다.
 
 | 원하는 경로 | 설치할 모듈 | 앱에서 호출할 함수 |
 | --- | --- | --- |

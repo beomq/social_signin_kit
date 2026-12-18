@@ -153,6 +153,26 @@ test("Firebase chooses a single flow per provider and names the server boundary"
   assert.doesNotMatch(web.markdown, /GoogleSignInAdapter|NaverSignInAdapter|KakaoSignInAdapter/);
 });
 
+test("a checkout example installs each selected SDK module once and omits unused ones", () => {
+  const ids = ["google", "apple", "kakao", "naver", "notion"];
+  for (const [backend, names] of [
+    ["firebase", ["google", "firebase", "kakao", "naver"]],
+    ["supabase", ["supabase"]],
+    ["custom", ["google", "apple", "kakao", "naver"]],
+    ["undecided", []],
+  ]) {
+    const { markdown } = plan(ids, "android", backend, "ko");
+    const paths = Array.from(markdown.matchAll(/^    path: \.\.\/social_signin_kit\/packages\/social_signin_kit_(\w+)$/gm),
+      match => match[1]);
+    assert.deepEqual(paths, names);
+    for (const name of names) {
+      assert.ok(markdown.includes(`  social_signin_kit_${name}:\n    path: `));
+    }
+    assert.equal(markdown.includes("dependencies:"), names.length > 0);
+  }
+  assert.doesNotMatch(plan(["notion", "nintendo"], "ios", "custom").markdown, /dependencies:/);
+});
+
 test("web Google, hosted OAuth and unsupported combinations have distinct instructions", () => {
   const google = plan(["google"], "web", "custom");
   assert.match(google.markdown, /renderButton\(\)/);
