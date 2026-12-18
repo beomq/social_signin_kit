@@ -7,6 +7,7 @@ import { runInNewContext } from "node:vm";
 const landing = new URL("../", import.meta.url);
 const catalog = JSON.parse(readFileSync(new URL("logo-catalog.json", landing), "utf8"));
 const chooser = readFileSync(new URL("chooser.js", landing), "utf8");
+const integration = readFileSync(new URL("integration.js", landing), "utf8");
 
 // Run the browser script with its catalog supplied locally. UI events and
 // network loading are outside these tests of the downloadable outputs.
@@ -22,15 +23,16 @@ const messages = {
   appearanceName: (appearance) => appearance,
   appearanceFallback: () => "",
 };
-const generate = runInNewContext(chooser + `
-  (catalog, ids, appearance, shape) => {
+const generate = runInNewContext(integration + "\n" + chooser + `
+  (catalog, ids, appearance, shape, platform = "android", backend = "undecided", language = "en") => {
     assertCatalog(catalog);
     state.byId = new Map(catalog.map(provider => [provider.id, provider]));
     state.selectedIds = ids;
     state.requestedAppearance = appearance;
     state.requestedShape = shape;
+    locale = language;
     const manifest = buildManifest(buildDart());
-    return { manifest, handoff: buildAgentHandoff(manifest) };
+    return { manifest, handoff: buildAgentHandoff(manifest), ...buildIntegrationPlan(platform, backend) };
   }
 `, {
   URL,
@@ -82,4 +84,99 @@ test("JSON and text handoffs connect an existing loading state to isLoading", ()
   const { manifest, handoff } = generate(catalog, ["google"], "light", "rounded");
   assert.match(manifest.integration.instruction, /isLoading/);
   assert.match(handoff, /isLoading/);
+});
+
+function plan(ids, platform, backend, language) {
+  return generate(catalog, ids, "light", "rounded", platform, backend, language);
+}
+
+test("all platform, backend and locale combinations keep the same asset contract", () => {
+  const ids = catalog.map(provider => provider.id);
+  for (const locale of ["ko", "en"]) {
+    const baseline = plan(ids, "android", "undecided", locale);
+    for (const platform of ["android", "ios", "web"]) {
+      for (const backend of ["undecided", "custom", "firebase", "supabase"]) {
+        const { rows, manifest, markdown } = plan(ids, platform, backend, locale);
+        assert.deepEqual(manifest, baseline.manifest);
+        assert.equal(rows.length, ids.length);
+        assert.doesNotMatch(markdown, /undefined|\[object Object\]/);
+        for (const [index, row] of rows.entries()) {
+          assert.equal(row.callback, manifest.providers[index].callbackPlaceholder);
+          assert.equal(new URL(row.source).protocol, "https:");
+          assert.ok(row.steps.length && row.purpose);
+          if (["authorization", "unverified"].includes(catalog[index].purpose)) {
+            assert.equal(row.modules.length, 0);
+          }
+          for (const module of row.modules) {
+            const name = `social_signin_kit_${module}`;
+            const pubspec = readFileSync(new URL(`../packages/${name}/pubspec.yaml`, landing), "utf8");
+            assert.ok(pubspec.startsWith(`name: ${name}\n`));
+          }
+        }
+      }
+    }
+  }
+});
+
+test("Markdown follows selection, removal and reorder without changing JSON v2", () => {
+  for (const ids of [catalog.map(({ id }) => id), ["apple", "google"], ["google"], []]) {
+    const { rows, markdown, manifest } = plan(ids, "ios", "firebase");
+    assert.deepEqual(Array.from(rows, row => row.id), ids);
+    assert.equal(manifest.schemaVersion, 2);
+    assert.equal(markdown === "", ids.length === 0);
+    let previous = -1;
+    for (const provider of manifest.providers) {
+      const index = markdown.indexOf(provider.callbackPlaceholder);
+      assert.ok(index > previous, provider.id);
+      assert.ok(manifest.integration.dart.includes(provider.callbackPlaceholder));
+      assert.equal(provider.purpose, undefined);
+      previous = index;
+    }
+    if (!ids.includes("apple")) assert.ok(!markdown.includes("handleApplePressed"));
+  }
+});
+
+test("Firebase chooses a single flow per provider and names the server boundary", () => {
+  const ids = ["google", "apple", "kakao", "naver"];
+  const { rows, markdown } = plan(ids, "android", "firebase");
+  assert.deepEqual(Array.from(rows, row => row.modules.join("+")), [
+    "google+firebase", "firebase", "kakao+firebase", "naver+firebase",
+  ]);
+  assert.match(markdown, /signInWithGoogleIdToken/);
+  assert.match(markdown, /signInWithApple\(\)/);
+  assert.match(markdown, /SHA/);
+  assert.match(markdown, /signInWithCustomToken/);
+  assert.match(markdown, /server/i);
+  assert.match(plan(["google"], "ios", "firebase").markdown, /REVERSED_CLIENT_ID/);
+  const web = plan(ids, "web", "firebase");
+  assert.match(web.markdown, /signInWithGooglePopup/);
+  assert.doesNotMatch(web.markdown, /GoogleSignInAdapter|NaverSignInAdapter|KakaoSignInAdapter/);
+});
+
+test("web Google, hosted OAuth and unsupported combinations have distinct instructions", () => {
+  const google = plan(["google"], "web", "custom");
+  assert.match(google.markdown, /renderButton\(\)/);
+  assert.match(google.markdown, /authenticationEvents/);
+  assert.doesNotMatch(google.markdown, /GoogleSignInAdapter/);
+  const hosted = plan(["google", "kakao", "apple", "naver"], "ios", "supabase");
+  assert.deepEqual(Array.from(hosted.rows, row => row.modules.join("+")), [
+    "supabase", "supabase", "supabase", "",
+  ]);
+  assert.match(hosted.markdown, /launchOAuth\(OAuthProvider.kakao/);
+  assert.match(hosted.markdown, /signedInSessions/);
+  assert.doesNotMatch(hosted.markdown, /OAuthProvider.naver/);
+  assert.match(plan(["apple"], "android", "custom").markdown, /WebAuthenticationOptions/);
+});
+
+test("keeps service connections, unknown purposes and undecided apps explicit in both languages", () => {
+  for (const locale of ["ko", "en"]) {
+    const { rows, markdown } = plan(["notion", "nintendo", "github", "google"], "web", "undecided", locale);
+    assert.ok(rows.every(row => row.modules.length === 0));
+    assert.match(markdown, /handleNotionPressed/);
+    assert.match(markdown, /developers.notion.com/);
+    assert.match(markdown, locale === "ko" ? /워크스페이스/ : /workspace/);
+    assert.match(markdown, locale === "ko" ? /미확인/ : /Unverified/);
+    assert.match(markdown, locale === "ko" ? /미정/ : /Undecided/);
+    assert.doesNotMatch(markdown, /undefined|\[object Object\]/);
+  }
 });

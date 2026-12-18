@@ -1,0 +1,191 @@
+// Keep setup advice out of the v2 asset manifest. A provider's purpose is
+// independent of whether this repository has an SDK adapter for a given app.
+window.signInIntegration = function ({ providers, platform, backend, locale }) {
+  if (!providers.length) return { rows: [], markdown: "" };
+
+  const t = (en, ko) => locale === "ko" ? ko : en;
+  const web = platform === "web";
+  const ios = platform === "ios";
+  const firebase = backend === "firebase";
+  const platformName = { android: "Android", ios: "iOS", web: "Web" }[platform];
+  const backendName = {
+    undecided: t("Undecided", "미정"),
+    custom: t("App server", "자체 서버"),
+    firebase: "Firebase Auth",
+    supabase: "Supabase Auth",
+  }[backend];
+  const purposes = {
+    authentication: t("Sign-in", "로그인"),
+    authorization: t("Service connection", "서비스 연결"),
+    authenticationAndAuthorization: t("Sign-in or API access", "로그인 또는 API 접근"),
+    unverified: t("Unverified", "미확인"),
+  };
+  const repository = "https://github.com/beomq/social_signin_kit";
+  const firebaseDocs = "https://firebase.google.com/docs/auth/flutter/federated-auth";
+  const appleDocs = "https://pub.dev/packages/sign_in_with_apple";
+  const serverSession = t(
+    "Verify the credential on the server and wait for an app session before navigating.",
+    "서버에서 인증 결과를 검증하고 앱 세션이 발급된 뒤에만 이동한다.",
+  );
+  const firebaseSession = t(
+    "Confirm the Firebase user for this attempt. Navigate from just one auth listener or callback.",
+    "이번 요청의 Firebase 사용자를 확인한다. 세션 구독자와 콜백 중 한 곳에서만 이동한다.",
+  );
+
+  function route(provider) {
+    const { id, purpose } = provider;
+    const reference = provider.capabilities?.sources?.[0] || provider.asset.source;
+    const plan = (summary, modules, steps, source = reference) => ({
+      summary, modules, steps, source,
+    });
+    if (purpose === "unverified") {
+      return plan(t("Unverified. Keep the action disabled.", "용도 미확인. 버튼을 비활성화한다."), [], [
+        t("Check access eligibility and official documentation before wiring a callback.",
+          "공식 문서에서 이용 자격과 지원 범위를 확인한 후 콜백을 연결한다."),
+      ]);
+    }
+    if (purpose === "authorization") {
+      return plan(t("Connect a service to the current member.", "현재 회원에게 서비스를 연결한다."), [], [
+        id === "notion"
+          ? t("Ask for workspace access, check state and exchange the code on the server. Confirm the member and workspace.",
+              "워크스페이스 권한을 요청하고 서버에서 state 대조와 코드 교환을 거친다. 회원과 워크스페이스를 함께 확인한다.")
+          : t("No adapter guide yet. Check consent scopes and the connection callback with the provider.",
+              "전용 가이드 준비 전. 제공자의 동의 범위와 연결 콜백을 확인한다."),
+        t("Keep the current app session on approval or denial.", "동의·거절 모두 기존 앱 세션을 유지한다."),
+      ], id === "notion" ? "https://developers.notion.com/guides/authorization/overview" : reference);
+    }
+    if (!["google", "apple", "kakao", "naver"].includes(id)) {
+      return plan(t("No adapter guide for this combination yet.", "이 조합은 연동 가이드 준비 전이다."), [], [
+        t("Confirm official SDK support, redirect requirements and the app's session owner.",
+          "공식 SDK 지원 범위, 복귀 주소와 앱 세션을 관리하는 곳을 확인한다."),
+      ]);
+    }
+    if (backend === "undecided") {
+      return plan(t("Choose who will issue the app session.", "앱 세션을 발급할 곳을 정한다."), [], [
+        t("Find an existing sign-in handler first. Otherwise select a backend to see a setup path.",
+          "앱의 기존 로그인 함수를 먼저 확인한다. 새로 연동한다면 인증 방식을 선택해 필요한 설정을 확인한다."),
+      ]);
+    }
+
+    if (backend === "supabase") {
+      if (id === "naver") {
+        return plan(t("No built-in Naver route in this adapter.", "네이버 전용 Supabase 경로는 제공하지 않는다."), [], [
+          t("Design and verify a server integration before enabling the button.",
+            "서버에서 네이버 검증 결과를 앱 세션으로 연결할 경로를 설계한 뒤 활성화한다."),
+        ], "https://supabase.com/docs/guides/auth/social-login");
+      }
+      return plan(t("Open Supabase OAuth and wait for a session.", "Supabase OAuth를 열고 세션을 확인한다."), ["supabase"], [
+        t("Enable the provider and register the Supabase callback in its console.",
+          "공급자를 켜고 해당 개발자 콘솔에 Supabase 콜백 주소를 등록한다."),
+        web ? t("Allow the web return URL and restore the session after redirect.",
+                "웹 복귀 주소를 허용하고 리다이렉트 후 세션을 복원한다.")
+            : t("Allow the app redirectTo URL in Supabase and configure the app deep link.",
+                "Supabase에서 앱의 redirectTo 주소를 허용하고 앱 딥 링크를 설정한다."),
+        t("Subscribe to signedInSessions with onError before launchOAuth(OAuthProvider." + id + ", redirectTo: uri).",
+          "onError와 함께 signedInSessions를 먼저 구독하고 launchOAuth(OAuthProvider." + id + ", redirectTo: uri)를 실행한다."),
+        t("Opening the browser proves nothing about login. Reconcile the active session, handle dismissal and cancel the subscription.",
+          "브라우저 실행 후 실제 앱 세션을 대조한다. 창만 닫은 경우도 처리하고 구독을 해제한다."),
+      ], "https://supabase.com/docs/guides/auth/social-sign-in/auth-" + id);
+    }
+
+    if (id === "google" && web) {
+      return firebase
+        ? plan(t("Use the Firebase web popup.", "Firebase 웹 팝업을 사용한다."), ["firebase"], [
+            t("Enable Google, allow your domain and call signInWithGooglePopup() from the user gesture.",
+              "Google 로그인을 켜고 도메인을 허용한다. 사용자가 누를 때 signInWithGooglePopup()을 실행한다."),
+            firebaseSession,
+          ], firebaseDocs)
+        : plan(t("Place the Google SDK button outside SocialButtonList.", "Google SDK 버튼을 SocialButtonList 밖에 배치한다."), [], [
+            t("Register the web client and origin. Replace the placeholder with renderButton() and listen to authenticationEvents.",
+              "웹 클라이언트와 출처를 등록한다. 예제 버튼을 renderButton()으로 교체하고 authenticationEvents를 구독한다."),
+            serverSession,
+          ], "https://pub.dev/packages/google_sign_in_web");
+    }
+    if (id === "google") {
+      return plan(t("Get a Google ID token.", "Google ID 토큰을 받는다."), firebase ? [id, "firebase"] : [id], [
+        ios ? t("Set the iOS client ID and REVERSED_CLIENT_ID URL scheme.",
+                "iOS 클라이언트 ID와 REVERSED_CLIENT_ID URL 스킴을 설정한다.")
+            : t("Check the Android package, signing SHA and web OAuth client ID.",
+                "Android 패키지명, 서명 SHA와 웹 OAuth 클라이언트 ID를 확인한다."),
+        t("Await GoogleSignIn.instance.initialize() once. Use GoogleSignInAdapter().signIn() when supportsButton is true.",
+          "GoogleSignIn.instance.initialize()를 한 번 완료한다. supportsButton이 참이면 GoogleSignInAdapter().signIn()을 호출한다."),
+        firebase ? t("Enable Google and call signInWithGoogleIdToken(result.idToken). ",
+                     "Google을 활성화하고 signInWithGoogleIdToken(result.idToken)을 호출한다. ") + firebaseSession
+                 : serverSession,
+      ], firebase ? firebaseDocs : "https://pub.dev/packages/google_sign_in");
+    }
+    if (id === "apple") {
+      const setup = ios
+        ? t("Enable Sign in with Apple for the App ID and Xcode target.", "App ID와 Xcode 타깃에서 Sign in with Apple을 켠다.")
+        : t("Register a Services ID, domain and return URL.", "Services ID, 도메인과 반환 URL을 등록한다.");
+      if (firebase) {
+        return plan(t("Let Firebase manage Apple sign-in.", "Firebase에서 Apple 로그인을 처리한다."), ["firebase"], [
+          setup, t("Enable Apple and call signInWithApple() once.", "Apple을 활성화하고 signInWithApple()을 한 번 호출한다."), firebaseSession,
+        ], firebaseDocs);
+      }
+      return plan(t("Keep the Apple ID token and raw nonce together.", "Apple ID 토큰과 원본 nonce를 함께 전달한다."), [id], [
+        setup, ios ? t("Call AppleSignInAdapter().signIn().", "AppleSignInAdapter().signIn()을 호출한다.")
+                   : t("Configure WebAuthenticationOptions for AppleSignInAdapter().signIn() and test the return handler.",
+                       "AppleSignInAdapter().signIn()의 WebAuthenticationOptions와 복귀 처리를 설정한다."),
+        serverSession,
+      ], appleDocs);
+    }
+
+    const kakao = id === "kakao";
+    const docs = kakao ? "https://developers.kakao.com/docs/ko/kakaologin/flutter"
+                       : "https://developers.naver.com/docs/login/devguide/devguide.md";
+    if (web) {
+      return plan(t("Web integration needs a separate handler.", "웹 연동은 별도 구현이 필요하다."), [], [
+        t("Use the provider's web flow and verify its response on the server. The mobile adapter does not cover this path.",
+          "제공자의 웹 인증 경로를 사용하고 서버에서 응답을 검증한다. 모바일 모듈은 이 경로를 지원하지 않는다."),
+      ], kakao ? "https://developers.kakao.com/docs/ko/kakaologin/js" : docs);
+    }
+    const setup = kakao
+      ? (ios ? t("Register the bundle ID and Kakao callback scheme.", "번들 ID와 카카오 복귀 스킴을 등록한다.")
+             : t("Register the package, key hash and Kakao callback scheme.", "패키지명, 키 해시와 카카오 복귀 스킴을 등록한다."))
+      : (ios ? t("Check iOS 15+, the bundle ID and callback scheme.", "iOS 15 이상, 번들 ID와 복귀 스킴을 확인한다.")
+             : t("Register the Android app package and configure the Naver SDK.", "Android 패키지명을 등록하고 네이버 SDK를 설정한다."));
+    return plan(firebase ? t("A server must issue a Firebase custom token.", "서버에서 Firebase 커스텀 토큰을 발급해야 한다.")
+                         : t("Verify the access token on your server.", "서버에서 액세스 토큰을 검증한다."),
+      firebase ? [id, "firebase"] : [id], [
+        setup,
+        kakao ? t("Initialize KakaoSdk once. Use KakaoSignInAdapter().signIn() and stop on cancellation.",
+                  "KakaoSdk를 한 번 초기화한다. KakaoSignInAdapter().signIn()에서 취소하면 종료한다.")
+              : t("Use NaverSignInAdapter().signIn() and check the result.", "NaverSignInAdapter().signIn() 결과를 확인한다."),
+        firebase ? t("Verify the provider on the server. Pass only the server-issued Firebase token to signInWithCustomToken(). ",
+                     "서버에서 제공자 인증을 검증한다. 서버가 발급한 Firebase 토큰만 signInWithCustomToken()에 전달한다. ") + firebaseSession
+                 : serverSession,
+      ], docs);
+  }
+
+  const rows = providers.map(provider => ({
+    id: provider.id, name: provider.name, callback: provider.callback,
+    purpose: purposes[provider.purpose], ...route(provider),
+  }));
+  const lines = [
+    "# " + t("Sign-in integration checklist", "로그인 연동 체크리스트"),
+    "", platformName + " · " + backendName,
+    "", t("Reuse working app handlers. Install only the optional Git or path modules you need.",
+          "기존 앱 함수를 우선 사용한다. 필요한 선택형 모듈만 Git 또는 로컬 경로로 설치한다."),
+    "", "[" + t("Setup and examples", "설치와 예제") + "](" + repository + "/tree/main/packages)",
+    " · [" + t("Integration guide", "연동 가이드") + "](" + repository + "/blob/main/docs/AUTH_INTEGRATION.md)",
+  ];
+  for (const row of rows) {
+    lines.push("", "## " + row.name + " · " + row.purpose, "", "`" + row.callback + "` — " + row.summary);
+    if (row.modules.length) {
+      lines.push("", row.modules.map(id => "`social_signin_kit_" + id + "`").join(" + "));
+    }
+    lines.push("", ...row.steps.map(step => "- [ ] " + step),
+      "", "[" + t("Provider reference", "공식 자료") + "](" + row.source + ")");
+  }
+  lines.push("", "## " + t("Before release", "출시 전 확인"), "",
+    "- [ ] " + t("Choose sign-in or service access explicitly. Request only required permissions.",
+                  "로그인과 서비스 연결을 구분하고 필요한 권한만 요청한다."),
+    "- [ ] " + t("Guard against a second tap before awaiting. Set isLoading on the active button and disable other sign-in actions.",
+                  "첫 비동기 호출 전에 중복 요청을 막는다. 해당 버튼에 isLoading을 켜고 다른 로그인 버튼은 비활성화한다."),
+    "- [ ] " + t("Test cancellation, denial, redirect, retry and disposal on target devices. Ignore stale results.",
+                  "대상 기기에서 취소, 거절, 복귀, 재시도와 화면 이탈을 확인한다. 이전 요청의 뒤늦은 결과는 무시한다."),
+    "- [ ] " + t("Keep tokens, codes, secrets and callback URLs out of logs and handoffs.",
+                  "토큰, 인가 코드, 비밀키와 전체 콜백 URL을 로그나 전달문에 남기지 않는다."), "");
+  return { rows, markdown: lines.join("\n") };
+};

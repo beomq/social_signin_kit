@@ -1508,7 +1508,7 @@ body[data-locale="ko"] .capability-rail__value {
   gap: var(--space-2);
 }
 
-.chooser-hero__proof span {
+.chooser-hero__proof :is(span, a) {
   padding: var(--space-2) var(--space-3);
   border: var(--rule-thin) solid var(--color-rule);
   border-radius: var(--radius-full);
@@ -1520,6 +1520,97 @@ body[data-locale="ko"] .capability-rail__value {
 
 .chooser-hero__proof span:first-child {
   background: var(--color-accent);
+}
+
+.integration-controls,
+.integration-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  align-items: end;
+}
+
+.integration-controls label {
+  display: grid;
+  flex: 1 1 12rem;
+  gap: var(--space-2);
+  font-size: var(--type-small);
+  font-weight: 700;
+}
+
+.integration-controls select {
+  min-block-size: var(--size-target);
+  padding-inline: var(--space-3);
+  border: var(--rule-thin) solid var(--color-rule);
+  border-radius: var(--radius-control);
+  background: var(--color-sheet);
+  color: var(--color-ink);
+  font: inherit;
+}
+
+.integration-controls .button-link {
+  flex: 1 1 12rem;
+  background: var(--color-accent);
+  color: var(--color-ink);
+}
+
+.integration-controls .button-link:hover:enabled {
+  background: var(--color-accent-strong);
+}
+
+.integration-controls .button-link:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.integration-plan {
+  margin: 0;
+  padding: 0;
+  border-block-start: var(--rule-strong) solid var(--color-rule);
+}
+
+.integration-plan:empty {
+  display: none;
+}
+
+.integration-plan > li {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+  align-items: start;
+  gap: var(--space-3);
+  padding-block: var(--space-4);
+  border-block-end: var(--rule-thin) solid var(--color-rule-soft);
+  overflow-wrap: anywhere;
+}
+
+.integration-plan span {
+  margin-inline-start: var(--space-2);
+  color: var(--color-muted);
+  font-size: var(--type-small);
+}
+
+.integration-plan :is(code, a) {
+  display: block;
+  font: var(--type-code)/1.65 var(--font-technical);
+}
+
+.integration-plan summary {
+  min-block-size: var(--size-target);
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.integration-plan ul {
+  display: grid;
+  gap: var(--space-2);
+  padding-inline-start: var(--space-5);
+  margin-block: var(--space-3);
+  font-size: var(--type-small);
+}
+
+.integration-links {
+  font-size: var(--type-small);
+  font-weight: 700;
 }
 
 .chooser-hero__status {

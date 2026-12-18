@@ -5,6 +5,7 @@ import 'package:social_signin_kit/social_signin_kit.dart';
 
 import 'demo_logo.dart';
 import 'gallery_design.dart';
+import 'sign_in_demo.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -151,6 +152,24 @@ class _SocialLoginExampleAppState extends State<SocialLoginExampleApp> {
               _buildControls(),
               const SizedBox(height: GallerySpace.x8),
               _buildSelectedStage(),
+              const SizedBox(height: GallerySpace.x8),
+              GallerySurface(
+                padding: const EdgeInsets.all(GallerySpace.x2),
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: ExpansionTile(
+                    key: const ValueKey('demo-expand'),
+                    title: Text(_isKorean ? '모의 로그인' : 'Simulated sign-in'),
+                    subtitle: Text(
+                      _isKorean
+                          ? '실제 계정이나 서버 연결 없이 취소, 거절, 세션 발급을 시험합니다.'
+                          : 'Try cancellation, rejection and session creation offline. No account needed.',
+                    ),
+                    childrenPadding: const EdgeInsets.all(GallerySpace.x4),
+                    children: const [SignInDemo()],
+                  ),
+                ),
+              ),
               const SizedBox(height: GallerySpace.x16),
               _buildListSpecimens(),
               const SizedBox(height: GallerySpace.x16),

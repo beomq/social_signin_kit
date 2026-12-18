@@ -6,6 +6,9 @@ const DEFAULT_RUNTIME_BUTTON_SIZE = 48;
 const SHAPES = ["rounded", "pill", "circle"];
 const APPEARANCES = ["providerDefault", "light", "dark"];
 const CAPABILITY_STATES = new Set(["supported", "restricted", "unverified"]);
+const PROVIDER_PURPOSES = new Set([
+  "authentication", "authorization", "authenticationAndAuthorization", "unverified",
+]);
 
 const copyResetTimers = new WeakMap();
 
@@ -26,6 +29,11 @@ const elements = {
   copyDart: document.querySelector("[data-copy-dart]"),
   downloadJson: document.querySelector("[data-download-json]"),
   downloadText: document.querySelector("[data-download-text]"),
+  platform: document.querySelector("[data-integration-platform]"),
+  backend: document.querySelector("[data-integration-backend]"),
+  plan: document.querySelector("[data-integration-plan]"),
+  integrationEmpty: document.querySelector("[data-integration-empty]"),
+  downloadPlan: document.querySelector("[data-download-plan]"),
   exportStatus: document.querySelector("[data-export-status]"),
   orderStatus: document.querySelector("[data-order-status]"),
   shapeGuidance: document.querySelector("[data-shape-guidance]"),
@@ -62,6 +70,7 @@ function assertCatalog(catalog) {
     const requiredEntryFields = [
       "id",
       "name",
+      "purpose",
       "background",
       "foreground",
       "label",
@@ -106,6 +115,9 @@ function assertCatalog(catalog) {
 
     if (!entry.label.en || !entry.label.ko) {
       throw new Error(`Missing localized label for ${entry.id}`);
+    }
+    if (!PROVIDER_PURPOSES.has(entry.purpose)) {
+      throw new Error(`Invalid purpose for ${entry.id}`);
     }
     if (ids.has(entry.id)) {
       throw new Error(`Duplicate provider id: ${entry.id}`);
@@ -454,7 +466,10 @@ function keyboardMovePreviewItem(event, id) {
   const currentIndex = state.selectedIds.indexOf(id);
   const nextIndex = currentIndex + offset;
   if (nextIndex < 0 || nextIndex >= state.selectedIds.length) return;
-  movePreviewItem(id, nextIndex);
+  if (movePreviewItem(id, nextIndex) && event.currentTarget.isConnected) {
+    // Appending an existing DOM node during reorder drops keyboard focus.
+    event.currentTarget.focus({ preventScroll: true });
+  }
 }
 
 function visualInsertionIndex(clientX, clientY, draggedId) {
@@ -1190,6 +1205,8 @@ Integration rules:
 - Keep each item's explicit appearance when it differs from the list request; providerDefault is the safe fallback for unsupported light/dark appearances.
 - Treat unverified shape choices as usable package styling, not provider approval and not a prohibition.
 - ${manifest.integration.instruction}
+- Identify the existing app handler and the source of the app session. If supplied, read social-login-integration.md for platform-specific setup. Keep service connections separate from sign-in.
+- Never put credentials in the handoff. Verify cancellation, rejection and the resulting session before changing navigation.
 - Keep loading, duplicate-request prevention, errors, tokens, and navigation in the app.
 - Add or update focused tests for provider order, layout, shape, asset paths, disabled state, and callback wiring.
 - Run the app's focused tests, fvm flutter analyze, and its affected build or real entry point.
@@ -1197,7 +1214,67 @@ Integration rules:
 - Do not claim provider login works unless the real authentication flow was exercised.`;
 }
 
-function updateExportState() {
+function buildIntegrationPlan(platform, backend) {
+  return window.signInIntegration({
+    platform,
+    backend,
+    locale,
+    providers: selectedProviders().map((provider) => ({
+      ...provider,
+      callback: callbackName(provider.id),
+    })),
+  });
+}
+
+function renderIntegrationPlan() {
+  const key = JSON.stringify([locale, elements.platform.value, elements.backend.value, state.selectedIds]);
+  if (elements.plan.dataset.planKey === key) return;
+  const expanded = new Set(
+    [...elements.plan.querySelectorAll("details[open]")].map((item) => item.dataset.id),
+  );
+  const { rows, markdown } = buildIntegrationPlan(
+    elements.platform.value,
+    elements.backend.value,
+  );
+  elements.integrationEmpty.hidden = rows.length > 0;
+  elements.downloadPlan.disabled = !markdown;
+  elements.plan.replaceChildren();
+  for (const row of rows) {
+    const item = document.createElement("li");
+    const identity = document.createElement("div");
+    const name = document.createElement("strong");
+    name.textContent = row.name;
+    const purpose = document.createElement("span");
+    purpose.textContent = row.purpose;
+    const callback = document.createElement("code");
+    callback.textContent = row.callback;
+    identity.append(name, purpose, callback);
+    const details = document.createElement("details");
+    details.dataset.id = row.id;
+    details.open = expanded.has(row.id);
+    const summary = document.createElement("summary");
+    summary.textContent = row.summary;
+    const steps = document.createElement("ul");
+    for (const step of row.steps) {
+      const entry = document.createElement("li");
+      entry.textContent = step;
+      steps.append(entry);
+    }
+    details.append(summary);
+    for (const module of row.modules) {
+      const link = document.createElement("a");
+      link.textContent = `social_signin_kit_${module}`;
+      link.href = `https://github.com/beomq/social_signin_kit/tree/main/packages/${link.textContent}`;
+      details.append(link);
+    }
+    details.append(steps);
+    item.append(identity, details);
+    elements.plan.append(item);
+  }
+  elements.plan.dataset.planKey = key;
+}
+
+function updateExportState(measuring = false) {
   const hasSelection = state.selectedIds.length > 0;
   for (const control of [
     elements.copyAgent,
@@ -1216,6 +1293,7 @@ function updateExportState() {
   const dartCode = buildDart();
   const manifest = buildManifest(dartCode);
   const handoff = hasSelection ? buildAgentHandoff(manifest) : "";
+  if (!measuring) renderIntegrationPlan();
   elements.dartCode.textContent = dartCode || text.noSelection;
   elements.agentHandoff.value = handoff;
   elements.manifestPreview.textContent = hasSelection
@@ -1233,7 +1311,7 @@ function renderAll(measuring = false) {
   syncProviderGrid();
   renderCapabilityGuidance();
   renderPreview();
-  updateExportState();
+  updateExportState(measuring);
   if (!measuring) window.siteI18n.refreshGeometry();
   if (previewId) {
     elements.preview
@@ -1411,6 +1489,13 @@ elements.downloadText.addEventListener("click", () => {
     handoff ? `${handoff}\n` : "",
     "text/plain",
   );
+});
+
+elements.platform.addEventListener("change", renderIntegrationPlan);
+elements.backend.addEventListener("change", renderIntegrationPlan);
+elements.downloadPlan.addEventListener("click", () => {
+  const { markdown } = buildIntegrationPlan(elements.platform.value, elements.backend.value);
+  download("social-login-integration.md", markdown, "text/markdown;charset=utf-8");
 });
 
 elements.catalogRetry.addEventListener("click", loadCatalog);

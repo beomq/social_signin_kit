@@ -13,6 +13,7 @@
     <link rel="alternate" hreflang="ko" href="index.html?lang=ko" />
     <link rel="stylesheet" href="styles.css" />
     <script src="i18n.js" defer></script>
+    <script src="integration.js" defer></script>
     <script src="chooser.js" defer></script>
   </head>
   <body data-page="chooser">
@@ -75,6 +76,7 @@
           >
             <span data-i18n="chooser.workflow.compose">01 compose</span>
             <span data-i18n="chooser.workflow.handoff">02 hand off</span>
+            <a href="#integration" data-i18n="chooser.workflow.integrate">03 connect</a>
           </div>
           <div class="status-strip chooser-hero__status">
             <span
@@ -84,7 +86,7 @@
             >
             <span data-i18n="chooser.unpublishedNote"
               >Add social_signin_kit ^0.2.1 from pub.dev. Pinned Git or local
-              path dependencies are for package development only.</span
+              paths are available for optional auth modules.</span
             >
           </div>
         </div>
@@ -426,6 +428,46 @@
                 </summary>
                 <pre tabindex="0"><code data-manifest-preview data-i18n="chooser.export.loading">Loading catalog…</code></pre>
               </details>
+            </div>
+          </section>
+
+          <section class="chooser-step" id="integration" aria-labelledby="integration-heading">
+            <header class="chooser-step__header">
+              <p class="step-index" data-i18n="chooser.integration.index">03 / connect</p>
+              <h2 id="integration-heading" data-i18n="chooser.integration.title">
+                Connect the callbacks.
+              </h2>
+              <p data-i18n="chooser.integration.body">
+                Choose your platform and session provider. Expand a row for setup steps or save the checklist with your project. No credentials are needed here.
+              </p>
+            </header>
+            <div class="integration-controls">
+              <label>
+                <span data-i18n="chooser.integration.platform">Platform</span>
+                <select data-integration-platform>
+                  <option value="android">Android</option>
+                  <option value="ios">iOS</option>
+                  <option value="web">Web</option>
+                </select>
+              </label>
+              <label>
+                <span data-i18n="chooser.integration.backend">App authentication</span>
+                <select data-integration-backend>
+                  <option value="undecided" data-i18n="chooser.integration.undecided">Undecided</option>
+                  <option value="custom" data-i18n="chooser.integration.custom">App server</option>
+                  <option value="firebase">Firebase Auth</option>
+                  <option value="supabase">Supabase Auth</option>
+                </select>
+              </label>
+              <button type="button" class="button-link" data-download-plan disabled data-i18n="chooser.integration.download">
+                Download checklist (.md)
+              </button>
+            </div>
+            <p data-integration-empty data-i18n="chooser.integration.empty" hidden>Choose a provider to see the setup steps.</p>
+            <ol class="integration-plan" data-integration-plan></ol>
+            <div class="integration-links">
+              <a href="https://github.com/beomq/social_signin_kit/tree/main/packages" data-i18n="chooser.integration.modules">Optional modules and examples</a>
+              <a href="https://github.com/beomq/social_signin_kit/blob/main/docs/AUTH_INTEGRATION.md" data-i18n="chooser.integration.guide">Integration guide (한국어)</a>
             </div>
           </section>
         </div>
