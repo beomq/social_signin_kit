@@ -6,9 +6,6 @@ const DEFAULT_RUNTIME_BUTTON_SIZE = 48;
 const SHAPES = ["rounded", "pill", "circle"];
 const APPEARANCES = ["providerDefault", "light", "dark"];
 const CAPABILITY_STATES = new Set(["supported", "restricted", "unverified"]);
-const PROVIDER_PURPOSES = new Set([
-  "authentication", "authorization", "authenticationAndAuthorization", "unverified",
-]);
 
 const copyResetTimers = new WeakMap();
 
@@ -29,6 +26,8 @@ const elements = {
   copyDart: document.querySelector("[data-copy-dart]"),
   downloadJson: document.querySelector("[data-download-json]"),
   downloadText: document.querySelector("[data-download-text]"),
+  integration: document.querySelector("#integration"),
+  integrationLink: document.querySelector('a[href="#integration"]'),
   platform: document.querySelector("[data-integration-platform]"),
   backend: document.querySelector("[data-integration-backend]"),
   plan: document.querySelector("[data-integration-plan]"),
@@ -70,7 +69,6 @@ function assertCatalog(catalog) {
     const requiredEntryFields = [
       "id",
       "name",
-      "purpose",
       "background",
       "foreground",
       "label",
@@ -115,9 +113,6 @@ function assertCatalog(catalog) {
 
     if (!entry.label.en || !entry.label.ko) {
       throw new Error(`Missing localized label for ${entry.id}`);
-    }
-    if (!PROVIDER_PURPOSES.has(entry.purpose)) {
-      throw new Error(`Invalid purpose for ${entry.id}`);
     }
     if (ids.has(entry.id)) {
       throw new Error(`Duplicate provider id: ${entry.id}`);
@@ -442,6 +437,7 @@ function movePreviewItem(id, nextIndex, announce = true) {
   state.selectedIds = nextIds;
   syncPreviewDomOrder();
   updateExportState();
+  renderIntegrationPlan();
   if (announce) {
     const provider = state.byId.get(id);
     elements.orderStatus.textContent = text.movedTo(
@@ -532,6 +528,7 @@ function restoreDragStartOrder() {
   state.selectedIds = [...dragSession.startIds];
   syncPreviewDomOrder();
   updateExportState();
+  renderIntegrationPlan();
 }
 
 function finishPreviewDrag({ cancelled = false } = {}) {
@@ -1227,6 +1224,18 @@ function buildIntegrationPlan(platform, backend) {
 }
 
 function renderIntegrationPlan() {
+  if (!elements.integration || elements.integration.hidden) return;
+  try {
+    updateIntegrationPlan();
+  } catch (error) {
+    // loadCatalog clears the entire selection on failure. Keep setup optional.
+    elements.integration.hidden = true;
+    elements.integrationLink.hidden = true;
+    console.warn("Integration checklist unavailable", error);
+  }
+}
+
+function updateIntegrationPlan() {
   const key = JSON.stringify([locale, elements.platform.value, elements.backend.value, state.selectedIds]);
   if (elements.plan.dataset.planKey === key) return;
   const expanded = new Set(
@@ -1274,7 +1283,7 @@ function renderIntegrationPlan() {
   elements.plan.dataset.planKey = key;
 }
 
-function updateExportState(measuring = false) {
+function updateExportState() {
   const hasSelection = state.selectedIds.length > 0;
   for (const control of [
     elements.copyAgent,
@@ -1293,7 +1302,6 @@ function updateExportState(measuring = false) {
   const dartCode = buildDart();
   const manifest = buildManifest(dartCode);
   const handoff = hasSelection ? buildAgentHandoff(manifest) : "";
-  if (!measuring) renderIntegrationPlan();
   elements.dartCode.textContent = dartCode || text.noSelection;
   elements.agentHandoff.value = handoff;
   elements.manifestPreview.textContent = hasSelection
@@ -1311,8 +1319,11 @@ function renderAll(measuring = false) {
   syncProviderGrid();
   renderCapabilityGuidance();
   renderPreview();
-  updateExportState(measuring);
-  if (!measuring) window.siteI18n.refreshGeometry();
+  updateExportState();
+  if (!measuring) {
+    renderIntegrationPlan();
+    window.siteI18n.refreshGeometry();
+  }
   if (previewId) {
     elements.preview
       .querySelector(`[data-drag-id="${previewId}"]`)
@@ -1491,12 +1502,21 @@ elements.downloadText.addEventListener("click", () => {
   );
 });
 
-elements.platform.addEventListener("change", renderIntegrationPlan);
-elements.backend.addEventListener("change", renderIntegrationPlan);
-elements.downloadPlan.addEventListener("click", () => {
-  const { markdown } = buildIntegrationPlan(elements.platform.value, elements.backend.value);
-  download("social-login-integration.md", markdown, "text/markdown;charset=utf-8");
-});
+// Cached HTML or a missing optional script must not block the asset chooser.
+if (
+  typeof window.signInIntegration === "function" &&
+  elements.integration && elements.integrationLink && elements.platform &&
+  elements.backend && elements.plan && elements.integrationEmpty && elements.downloadPlan
+) {
+  elements.integration.hidden = false;
+  elements.integrationLink.hidden = false;
+  elements.platform.addEventListener("change", renderIntegrationPlan);
+  elements.backend.addEventListener("change", renderIntegrationPlan);
+  elements.downloadPlan.addEventListener("click", () => {
+    const { markdown } = buildIntegrationPlan(elements.platform.value, elements.backend.value);
+    download("social-login-integration.md", markdown, "text/markdown;charset=utf-8");
+  });
+}
 
 elements.catalogRetry.addEventListener("click", loadCatalog);
 

@@ -90,6 +90,36 @@ function plan(ids, platform, backend, language) {
   return generate(catalog, ids, "light", "rounded", platform, backend, language);
 }
 
+test("a cached catalog without purposes still exports Dart, JSON v2 and the handoff", () => {
+  const legacy = catalog.map(({ purpose, ...entry }) => entry);
+  const ids = legacy.map(({ id }) => id);
+  const expected = plan(ids, "android", "firebase");
+  const actual = generate(legacy, ids, "light", "rounded", "android", "firebase");
+  assert.deepEqual(actual.manifest, expected.manifest);
+  assert.equal(actual.handoff, expected.handoff);
+  assert.ok(actual.rows.every(row => row.modules.length === 0));
+  assert.match(actual.markdown, /Setup unavailable/);
+  assert.doesNotMatch(actual.markdown, /dependencies:|undefined/);
+
+  const invalid = legacy.map(entry => ({ ...entry, asset: { ...entry.asset, source: null } }));
+  assert.throws(() => generate(invalid, ids, "light", "rounded"), /Missing asset.source/);
+});
+
+test("a malformed purpose only suppresses setup for its own provider", () => {
+  const ids = ["google", "kakao"];
+  const expected = plan(ids, "android", "firebase", "ko");
+  for (const purpose of [null, "unknown", "toString", "__proto__", ["authentication"]]) {
+    const mixed = catalog.map(entry => entry.id === "google" ? { ...entry, purpose } : entry);
+    const actual = generate(mixed, ids, "light", "rounded", "android", "firebase", "ko");
+    assert.deepEqual(actual.manifest, expected.manifest);
+    assert.equal(actual.handoff, expected.handoff);
+    assert.equal(actual.rows[0].purpose, "연동 정보 없음");
+    assert.equal(actual.rows[0].modules.length, 0);
+    assert.deepEqual(actual.rows[1], expected.rows[1]);
+    assert.doesNotMatch(actual.markdown, /social_signin_kit_google|undefined/);
+  }
+});
+
 test("all platform, backend and locale combinations keep the same asset contract", () => {
   const ids = catalog.map(provider => provider.id);
   for (const locale of ["ko", "en"]) {

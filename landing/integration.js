@@ -158,10 +158,22 @@ window.signInIntegration = function ({ providers, platform, backend, locale }) {
       ], docs);
   }
 
-  const rows = providers.map(provider => ({
-    id: provider.id, name: provider.name, callback: provider.callback,
-    purpose: purposes[provider.purpose], ...route(provider),
-  }));
+  const rows = providers.map(provider => {
+    const { id, name, callback, purpose } = provider;
+    if (typeof purpose !== "string" || !Object.hasOwn(purposes, purpose)) {
+      return {
+        id, name, callback,
+        purpose: t("Setup unavailable", "연동 정보 없음"),
+        summary: t("Refresh the catalog to check this provider’s purpose.",
+                   "카탈로그를 새로 불러와 제공자의 용도를 확인한다."),
+        modules: [],
+        steps: [t("Confirm whether this action signs in or connects a service before choosing an SDK.",
+                  "로그인과 서비스 연결 중 어떤 작업인지 확인한 뒤 SDK를 선택한다.")],
+        source: provider.asset.source,
+      };
+    }
+    return { id, name, callback, purpose: purposes[purpose], ...route(provider) };
+  });
   const lines = [
     "# " + t("Sign-in integration checklist", "로그인 연동 체크리스트"),
     "", platformName + " · " + backendName,

@@ -1522,6 +1522,10 @@ body[data-locale="ko"] .capability-rail__value {
   background: var(--color-accent);
 }
 
+#integration[hidden] {
+  display: none;
+}
+
 .integration-controls,
 .integration-links {
   display: flex;

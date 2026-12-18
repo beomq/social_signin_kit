@@ -25,6 +25,11 @@ this classification and the selected platform and auth service to generate
 Dart export. The top-level `purpose` of the JSON v2 manifest still describes
 the handoff itself. No provider credentials are collected.
 
+An older cached catalog can omit `purpose`. A missing or unknown value disables
+SDK recommendations for that entry only. The chooser still exports Dart, JSON
+v2 and the text handoff, even when the checklist script is unavailable. Required
+asset fields are still checked before any export.
+
 Each catalog entry has this shape:
 
 ```json
