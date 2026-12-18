@@ -1,0 +1,30 @@
+name: social_signin_kit_integration_example
+description: Compile and test a Flutter consumer with all optional login modules.
+publish_to: none
+environment:
+  sdk: ^3.12.0
+  flutter: '>=3.44.0'
+dependencies:
+  flutter:
+    sdk: flutter
+  social_signin_kit:
+    path: ../..
+  social_signin_kit_google:
+    path: ../social_signin_kit_google
+  social_signin_kit_apple:
+    path: ../social_signin_kit_apple
+  social_signin_kit_kakao:
+    path: ../social_signin_kit_kakao
+  social_signin_kit_naver:
+    path: ../social_signin_kit_naver
+  social_signin_kit_firebase:
+    path: ../social_signin_kit_firebase
+  social_signin_kit_supabase:
+    path: ../social_signin_kit_supabase
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+  mocktail: ^1.0.5
+  firebase_auth: ^7.2.0
+  supabase_flutter: ^2.18.5

@@ -1,0 +1,17 @@
+name: social_signin_kit_firebase
+description: Exchange Google, Apple, or trusted server credentials for a Firebase Auth session in Flutter.
+version: 0.1.0
+publish_to: none
+repository: https://github.com/beomq/social_signin_kit/tree/main/packages/social_signin_kit_firebase
+environment:
+  sdk: ^3.12.0
+  flutter: '>=3.44.0'
+dependencies:
+  flutter:
+    sdk: flutter
+  firebase_auth: ^7.2.0
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+  mocktail: ^1.0.5

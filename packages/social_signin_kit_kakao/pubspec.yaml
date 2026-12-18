@@ -1,0 +1,17 @@
+name: social_signin_kit_kakao
+description: Kakao Talk and Kakao Account sign-in for Flutter with explicit cancellation handling.
+version: 0.1.0
+publish_to: none
+repository: https://github.com/beomq/social_signin_kit/tree/main/packages/social_signin_kit_kakao
+environment:
+  sdk: ^3.9.0
+  flutter: '>=3.38.0'
+dependencies:
+  flutter:
+    sdk: flutter
+  kakao_flutter_sdk_user: ^2.1.0
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+  mocktail: ^1.0.5

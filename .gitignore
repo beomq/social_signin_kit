@@ -1,6 +1,7 @@
 .dart_tool/
 build/
 .flutter-plugins*
+packages/**/pubspec.lock
 example/build/
 example/.dart_tool/
 .DS_Store
