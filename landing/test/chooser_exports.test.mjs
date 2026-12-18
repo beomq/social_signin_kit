@@ -8,6 +8,8 @@ const landing = new URL("../", import.meta.url);
 const catalog = JSON.parse(readFileSync(new URL("logo-catalog.json", landing), "utf8"));
 const chooser = readFileSync(new URL("chooser.js", landing), "utf8");
 const integration = readFileSync(new URL("integration.js", landing), "utf8");
+const pubspec = readFileSync(new URL("../pubspec.yaml", landing), "utf8");
+const uiVersion = pubspec.match(/^version:\s+(\S+)$/m)[1];
 
 // Run the browser script with its catalog supplied locally. UI events and
 // network loading are outside these tests of the downloadable outputs.
@@ -216,7 +218,11 @@ test("copying or downloading the install block uses the same pinned SDKs in sele
     for (const result of [git, path]) {
       assert.ok(result.markdown.includes("```yaml\n" + result.yaml + "\n```"));
       assert.deepEqual(Array.from(result.yaml.matchAll(/^  social_signin_kit_(\w+):$/gm), m => m[1]), expected);
-      assert.match(result.yaml, /^dependencies:\n  social_signin_kit: \^0\.2\.1\n/);
+      const dependency = `social_signin_kit: ^${uiVersion}`;
+      assert.ok(result.yaml.startsWith(`dependencies:\n  ${dependency}\n`));
+      assert.equal(result.manifest.package.version, `^${uiVersion}`);
+      assert.ok(result.manifest.package.dependencyInstruction.includes(dependency));
+      assert.ok(result.handoff.includes(dependency));
     }
     const refs = Array.from(git.yaml.matchAll(/^      ref: ([0-9a-f]{40})$/gm), m => m[1]);
     assert.equal(refs.length, expected.length);

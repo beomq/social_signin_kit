@@ -189,7 +189,7 @@ window.signInIntegration = function ({ providers, platform, backend, locale, sou
     // Pin the six modules to one revision tested with the published UI.
     const revision = "6672cda2d187c1ad94ff5a92c61aa3f202a3643c";
     const git = source === "git";
-    const dependencies = ["dependencies:", "  social_signin_kit: ^0.2.1"];
+    const dependencies = ["dependencies:", "  social_signin_kit: ^0.2.2"];
     for (const id of modules) {
       const name = "social_signin_kit_" + id;
       dependencies.push("  " + name + ":");

@@ -4,7 +4,7 @@
 이미 Google 로그인이 되는 앱이라면 **기존 로그인 함수**를 연결한다. 새로 붙인다면 먼저 **어디에서 우리 앱의 로그인 상태를 확정할지** 정한다.
 Google 계정을 골라도 Firebase나 우리 서버가 인증을 거절하면 로그인 화면에 머물러야 한다.
 
-[`social_signin_kit` 0.2.1](https://pub.dev/packages/social_signin_kit/versions/0.2.1)의 `onPressed`는 앱 함수를 호출한다. 비동기 함수가 끝날 때까지 기다리거나 결과를 받아 로딩을 바꾸지 않는다. SDK 호출, 예외 처리, 세션 저장은 앱이 맡는다.
+[`social_signin_kit`](https://pub.dev/packages/social_signin_kit)의 `onPressed`는 앱 함수를 호출한다. 비동기 함수가 끝날 때까지 기다리거나 결과를 받아 로딩을 바꾸지 않는다. SDK 호출, 예외 처리, 세션 저장은 앱이 맡는다.
 
 [모듈 고르기](#모듈-고르기) · [기존 앱에 연결](#기존-로그인-화면에-붙이는-순서) · [Google](#google) · [카카오](#카카오) · [Supabase](#supabase) · [Apple](#apple) · [네이버](#네이버) · [Notion](#notion-연결) · [문제 해결](#실패했을-때-확인-순서)
 
@@ -33,7 +33,7 @@ Google 계정을 골라도 Firebase나 우리 서버가 인증을 거절하면 �
 
 ```yaml
 dependencies:
-  social_signin_kit: ^0.2.1
+  social_signin_kit: ^0.2.2
   social_signin_kit_google:
     path: ../social_signin_kit/packages/social_signin_kit_google
   social_signin_kit_firebase:

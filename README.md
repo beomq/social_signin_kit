@@ -18,7 +18,7 @@ Requires Flutter 3.29 or later and Dart 3.7 or later. Add this entry under
 
 ```yaml
 dependencies:
-  social_signin_kit: ^0.2.1
+  social_signin_kit: ^0.2.2
 ```
 
 ## Try a button

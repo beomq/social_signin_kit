@@ -3,7 +3,7 @@
 This source-backed reference covers every value in `Social`. It separates authentication from service authorization, official controls from package presets, and public evidence from unknowns. The primary evidence was checked on 2026-09-29.
 
 The repository and the web chooser preview PNGs for all 35 providers, but the
-published `0.2.1` package ships no provider images (`.pubignore` excludes
+published package ships no provider images (`.pubignore` excludes
 `assets/`, `landing/`, `research/` and `docs/`). The consuming app prepares,
 registers and holds the right to use its own logo assets. Of the 35 previews,
 twenty-eight are official originals: twenty-five unchanged PNGs, plus Spotify's
