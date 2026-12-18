@@ -34,7 +34,11 @@ dependencies:
     path: ../social_signin_kit/packages/social_signin_kit_firebase
 ```
 
-모듈은 pub.dev에 게시하지 않았다. [Git 고정 설치와 전체 버튼 예제](../packages/README.md)도 참고한다. 앱에서 `fvm flutter pub get`을 실행하고 각 모듈의 공개 파일만 가져온다. 다음은 모바일 앱에서 Firebase와 Google을 초기화한 뒤 호출할 함수다.
+모듈은 pub.dev에 게시하지 않았다. [Git 고정 설치와 전체 버튼 예제](../packages/README.md)도 참고한다. 앱에서 `fvm flutter pub get`을 실행하고 각 모듈의 공개 파일만 가져온다.
+
+**앱의 빌드 설정도 확인한다.** 여섯 모듈을 함께 설치한 Flutter 3.47.9 앱은 Android `minSdk 24`·`compileSdk 36`, iOS 배포 대상 15.0에서 빌드했다. 선택한 모듈과 `pubspec.lock`에 확정된 플러그인 버전에 따라 필요한 조건이 달라진다. 예를 들어 Google만 설치한 Flutter 3.29.2 앱과 여섯 모듈을 쓴 앱은 서로 다른 버전의 Android용 Google 플러그인을 가져왔다.
+
+다음은 모바일 앱에서 Firebase와 Google을 초기화한 뒤 호출할 함수다.
 
 ```dart
 import 'package:social_signin_kit_google/social_signin_kit_google.dart';
@@ -92,7 +96,7 @@ Future<UserCredential?> googleWithFirebase(
 
 1. [Firebase 초기화](https://firebase.google.com/docs/auth/flutter/start)를 마치고 Firebase 콘솔에서 Google 로그인을 켠다. [Android](https://pub.dev/packages/google_sign_in_android)는 패키지명, 빌드별 서명 SHA, 웹 OAuth 클라이언트를 확인한다. [iOS](https://pub.dev/packages/google_sign_in_ios)는 클라이언트 ID와 `REVERSED_CLIENT_ID`에 해당하는 URL 스킴을 확인한다.
 2. [`google_sign_in` 7.x](https://pub.dev/packages/google_sign_in)는 앱에서 [`GoogleSignIn.instance.initialize()`](https://pub.dev/documentation/google_sign_in/latest/google_sign_in/GoogleSignIn/initialize.html)를 한 번 호출하고 완료를 기다린다. 버튼을 누를 때마다 초기화하지 않는다.
-3. `supportsAuthenticate()`가 참이면 `handleGooglePressed`에서 `authenticate()`로 계정을 선택한다. 받은 ID 토큰으로 `GoogleAuthProvider.credential`을 만들고 Firebase의 [`signInWithCredential`](https://firebase.google.com/docs/auth/flutter/federated-auth)을 호출한다.
+3. Google 모듈의 `supportsButton`을 확인하고 `handleGooglePressed`에서 위의 `googleWithFirebase`를 호출한다. 이 경로는 내부에서 SDK의 `authenticate()`로 계정을 선택하고 ID 토큰을 Firebase의 [`signInWithCredential`](https://firebase.google.com/docs/auth/flutter/federated-auth)에 전달한다. 같은 콜백에서 SDK를 다시 호출하지 않는다.
 4. [`authStateChanges()`](https://firebase.google.com/docs/auth/flutter/start)를 이미 구독한다면 그곳에서 화면을 전환한다. 구독 직후에도 현재 상태가 전달되므로 첫 이벤트만으로 이번 시도의 성공을 판단하지 않는다.
 
 **자체 서버를 쓰는 경우**에는 서버가 [Google ID 토큰의 서명, 대상, 발급자, 만료](https://developers.google.com/identity/gsi/web/guides/verify-google-id-token)를 검증하고 `sub`로 사용자를 식별한 뒤 앱 세션을 발급한다. Firebase로 로그인한 뒤 별도 API 서버에 인증하는 구조라면 서버가 검증할 대상은 [Firebase ID 토큰](https://firebase.google.com/docs/auth/admin/verify-id-tokens)이다.
@@ -107,7 +111,7 @@ Future<UserCredential?> googleWithFirebase(
 **카카오톡을 열어 로그인하는 모바일 앱**
 
 1. [카카오 플랫폼 키](https://developers.kakao.com/docs/ko/app-setting/app)에 Android 패키지명·키 해시와 iOS 번들 ID를 등록한다. 카카오 로그인을 켜고 동의항목을 정한다. [Flutter 설정](https://developers.kakao.com/docs/ko/flutter/getting-started)에 따라 `await KakaoSdk.init(nativeAppKey: nativeAppKey)`을 한 번 완료하고 `kakao{네이티브 앱 키}://oauth` 복귀 경로를 설정한다. 중괄호 부분은 실제 키로 치환한다.
-2. [카카오 로그인 Flutter 가이드](https://developers.kakao.com/docs/ko/kakaologin/flutter)에 따라 `isKakaoTalkInstalled()`로 분기한다. 설치되어 있으면 `loginWithKakaoTalk()`, 미설치면 `loginWithKakaoAccount()`를 사용한다. 사용자가 취소했다면 다른 로그인 창을 자동으로 열지 않는다. 두 방식을 직접 고르게 하려면 SDK 2.1.0의 [`loginWithKakao(context)`](https://pub.dev/documentation/kakao_flutter_sdk_user/latest/kakao_flutter_sdk_user/UserApi-class.html)도 검토한다.
+2. `KakaoSignInAdapter().signIn()`은 [카카오 로그인 Flutter 가이드](https://developers.kakao.com/docs/ko/kakaologin/flutter)에 따라 카카오톡 설치 여부를 확인한다. 설치되어 있으면 `loginWithKakaoTalk()`, 미설치면 `loginWithKakaoAccount()`를 사용한다. 취소하면 다른 창을 자동으로 열지 않는다. 별도 카카오계정 버튼에서는 `signIn(useAccount: true)`를 호출할 수 있다.
 3. 자체 서버는 [액세스 토큰의 발급 앱과 회원번호](https://developers.kakao.com/docs/ko/kakaologin/rest-api)를 확인하거나, OpenID Connect를 켰다면 [ID 토큰 검증 절차](https://developers.kakao.com/docs/ko/kakaologin/utilize)를 따른다. 이후 우리 서비스 회원을 확인하고 세션을 발급한다.
 4. Firebase가 세션을 관리한다면 한 가지 방법은 서버에서 카카오 인증 결과를 검증하고 [Firebase 커스텀 토큰을 발급](https://firebase.google.com/docs/auth/admin/create-custom-tokens)하는 것이다. 앱은 **서버에서 받은 Firebase 커스텀 토큰**을 [`signInWithCustomToken`](https://firebase.google.com/docs/auth/flutter/custom-auth)에 전달한다. 카카오 액세스 토큰을 그대로 넣으면 안 된다.
 
@@ -129,15 +133,15 @@ Supabase Auth의 브라우저 방식으로 Google이나 카카오를 연결한�
 ## Apple
 
 1. iOS에서는 [App ID와 Xcode의 Sign in with Apple 기능](https://developer.apple.com/help/account/capabilities/about-sign-in-with-apple/)을 확인한다. [웹 인증](https://developer.apple.com/help/account/capabilities/configure-sign-in-with-apple-for-the-web/)은 Services ID, 도메인, 반환 URL도 맞춘다.
-2. Firebase에서 Apple을 활성화한다. [Firebase의 Apple 절](https://firebase.google.com/docs/auth/flutter/federated-auth)에 따라 `handleApplePressed`에서 `AppleAuthProvider`를 사용한다. Android·iOS는 `signInWithProvider`, 웹은 `signInWithPopup`으로 시작한다.
+2. Firebase가 로그인을 관리한다면 Apple을 활성화한 뒤 `handleApplePressed`에서 `FirebaseSignInAdapter().signInWithApple()`을 호출한다. [Firebase의 Apple 절](https://firebase.google.com/docs/auth/flutter/federated-auth)에 따라 Android·iOS에서는 `signInWithProvider`, 웹에서는 `signInWithPopup`을 사용한다.
 3. 앱이 Apple 자격 증명을 직접 받아 Firebase에 넘기는 별도 경로라면 [요청마다 새로 만드는 난수인 nonce의 검증 절차](https://firebase.google.com/docs/auth/ios/apple)를 확인한다. 두 방식을 한 번에 실행하지 않는다.
 4. [Apple 모듈](../packages/social_signin_kit_apple/README.md)은 요청마다 새 state와 nonce를 만든다. Android·웹은 `WebAuthenticationOptions`에 Services ID와 HTTPS 반환 주소를 지정해야 한다. Android는 서버에서 앱으로 돌아오는 처리, 웹은 Apple JS SDK 로딩까지 확인한다.
 
 ## 네이버
 
 1. [네이버 개발 가이드](https://developers.naver.com/docs/login/devguide/devguide.md)에서 서비스 환경, 제공 정보와 검수 조건을 확인한다. 네이버 네이티브 SDK와 이를 감싸는 Flutter 플러그인의 지원 범위를 따로 확인한다.
-2. 예를 들어 [`flutter_naver_login` 2.2.0](https://pub.dev/packages/flutter_naver_login/versions/2.2.0)은 Android 패키지명과 iOS 복귀 스킴을 맞춘 뒤 `handleNaverPressed`에서 `FlutterNaverLogin.logIn()` 결과를 확인한다. 이 버전은 Android·iOS용이며 iOS 15 이상을 요구한다.
-3. 플러그인의 `loggedIn`은 네이버 측 결과다. 서버가 네이버에서 확인한 이용자 식별자로 앱 회원을 찾고 세션을 발급하는 단계까지 점검한다. 사용자가 이메일 제공에 동의하지 않은 경우도 확인한다.
+2. [`flutter_naver_login` 2.2.0](https://pub.dev/packages/flutter_naver_login/versions/2.2.0)은 플러그인을 등록할 때 Android 매니페스트와 iOS `Info.plist`에서 설정을 읽는다. [필수 키와 Kotlin 빌드 경고](../packages/social_signin_kit_naver/README.md)를 확인한다. iOS 15 이상에서 `NidUrlScheme`과 앱·개발자 콘솔의 복귀 스킴을 일치시킨다.
+3. `handleNaverPressed`에서 `NaverSignInAdapter().signIn()`을 호출한다. 플러그인의 `loggedIn`은 네이버 측 결과다. 서버가 네이버에서 확인한 이용자 식별자로 앱 회원을 찾고 세션을 발급하는 단계까지 점검한다. 사용자가 이메일 제공에 동의하지 않은 경우도 확인한다.
 
 ## Notion 연결
 

@@ -2,8 +2,24 @@
 
 Follow the [Naver developer guide](https://developers.naver.com/docs/login/devguide/devguide.md)
 and [flutter_naver_login 2.2.0](https://pub.dev/packages/flutter_naver_login/versions/2.2.0).
-Configure the app's Android package and iOS URL scheme. The iOS plugin requires
-iOS 15 or later. This adapter targets Android and iOS.
+Configure the app before enabling its button. Version 2.2.0 reads the host
+configuration when the native plugin registers.
+
+- **Android** — register the package name. Check the `application` metadata
+  `com.naver.sdk.clientId`, `com.naver.sdk.clientSecret` and
+  `com.naver.sdk.clientName` in the merged manifest for the selected build.
+- **iOS 15+** — check `NidClientID`, `NidClientSecret`, `NidAppName` and
+  `NidUrlScheme` in `Info.plist`. Match the URL type and console callback to
+  that scheme. The plugin handles callbacks from AppDelegate and SceneDelegate.
+  Avoid registering a second handler for the same Naver URL.
+
+Keep configuration values out of exported checklists and logs. Treat values
+bundled with a mobile app as recoverable. Keep server credentials on the server.
+
+Flutter 3.47.9 built the Android debug APK with a warning about the Kotlin
+Gradle Plugin used by `flutter_naver_login` 2.2.0. If your build requires
+[built-in Kotlin](https://docs.flutter.dev/release/breaking-changes/migrate-to-built-in-kotlin/for-app-developers),
+check compatibility with your resolved plugin version before adoption.
 
 ```dart
 import 'package:social_signin_kit_naver/social_signin_kit_naver.dart';

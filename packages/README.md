@@ -17,10 +17,13 @@ its own `pubspec.yaml` and can also be used without the UI package.
 | [Firebase](social_signin_kit_firebase/README.md) | `FirebaseSignInAdapter()` | Firebase Auth `UserCredential` | 3.44 / 3.12 |
 | [Supabase](social_signin_kit_supabase/README.md) | `SupabaseSignInAdapter()` | Native exchange returns a `Session`. OAuth launches a browser. | 3.35 / 3.9 |
 
-These are package constraints. The SDK versions resolved by your app can have
-additional platform requirements. For example, the Naver plugin requires iOS
-15+. No module creates developer accounts, configures the host app, ships logos
-or runs a token-minting server.
+These are package constraints. Check the native plugins in your app's
+`pubspec.lock` before choosing deployment targets. A Flutter 3.47.9 app with
+all six modules built with Android `minSdk 24`, `compileSdk 36` and an iOS 15.0
+deployment target. A smaller selection can have different requirements.
+The [Naver setup notes](social_signin_kit_naver/README.md) cover the Kotlin
+warning seen in that build. Your app supplies the provider configuration,
+permitted logos and any token-minting server.
 
 - **Existing auth service** — reuse its handler. No adapter is required.
 - **Your server** — choose a provider adapter. Verify the credential and

@@ -43,8 +43,11 @@
 | --- | --- |
 | 기존 UI와 예제 | Flutter 3.29.2에서 루트와 예제 `fvm flutter analyze`, `fvm flutter test`, 예제 웹 릴리스 빌드 |
 | 여섯 모듈과 조합 예제 | Flutter 3.47.9에서 각 패키지 설치·분석·테스트, Firebase·Supabase Chrome 테스트. Google은 Flutter 3.29.2에서도 별도 점검 |
+| 별도 앱에 설치 | pub.dev의 0.2.1과 Git의 여섯 모듈로 Android 디버그 APK, iOS 시뮬레이터 앱과 웹 릴리스 빌드. iOS 26.5와 Chrome에서 35개 제공자와 조합 함수 6개가 표시되는 첫 화면 확인 |
 | 선택기 | `node --test landing/test/*.test.mjs` 및 Chrome 320·375·1280px에서 키보드 재정렬, 한영 전환, 선택 해제와 실제 Markdown 다운로드 확인. 구버전 카탈로그와 연동 스크립트 오류에서도 기존 내보내기 확인 |
 | 모의 로그인 | 웹 갤러리에서 서버 거절 → 취소 → 성공 → 모의 로그아웃 순서로 실행. 시도 3회와 세션 발급 1회를 확인 |
+
+**모듈 선택과 빌드 조건** — Google만 설치한 Flutter 3.29.2 앱은 `google_sign_in_android` 7.2.1을, 여섯 모듈을 설치한 3.47.9 앱은 7.2.20을 가져왔다. 두 앱은 Flutter 버전과 의존성 구성이 모두 다르다. 앱의 `pubspec.lock`과 플랫폼 빌드 결과를 함께 확인한다. 여섯 모듈을 넣은 Android 빌드에서는 [네이버 플러그인의 Kotlin 경고](../../../packages/social_signin_kit_naver/README.md)가 나왔다.
 
 **늦은 응답 재현** — [네이버 조합 테스트](../../../packages/integration_example/test/sign_in_actions_test.dart)에서 서버 응답을 보류한 뒤 요청 번호를 바꿨다. 기존 예제는 늦게 받은 토큰으로 Firebase를 호출했다. 이제 `isCurrent`가 거짓이면 다음 호출을 생략한다. 이미 시작한 SDK 호출까지 취소되지는 않으므로 계정 전환과 로그인 순서는 앱에서 관리해야 한다.
 
