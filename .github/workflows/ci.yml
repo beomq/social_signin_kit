@@ -19,7 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Test web selector exports
-        run: node --test landing/test/chooser_exports.test.mjs
+        run: node --test landing/test/*.test.mjs
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: ${{ matrix.flutter }}
@@ -36,3 +36,32 @@ jobs:
       - working-directory: example
         run: flutter build web --release
       - run: dart pub publish --dry-run
+
+  adapters:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.9'
+          cache: true
+      - name: Check each optional SDK and the combined consumer
+        run: |
+          set -euo pipefail
+          for package in packages/social_signin_kit_* packages/integration_example; do
+            echo "::group::$package"
+            (
+              cd "$package"
+              flutter pub get
+              dart format --output=none --set-exit-if-changed lib test
+              flutter analyze --no-pub
+              flutter test --no-pub
+            )
+            echo "::endgroup::"
+          done
+      - name: Verify Firebase popup routing on web
+        working-directory: packages/social_signin_kit_firebase
+        run: flutter test --no-pub --platform chrome
+      - name: Verify Supabase OAuth launch and session events on web
+        working-directory: packages/social_signin_kit_supabase
+        run: flutter test --no-pub --platform chrome

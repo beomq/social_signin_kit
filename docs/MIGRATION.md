@@ -159,8 +159,8 @@ SocialButtonList.vertical(
 SocialButton(
   social: Social.notion,
   logo: 'assets/brand/notion.png',
-  isLoading: isSigningIn,
-  onPressed: startNotionSignIn,
+  isLoading: isConnecting,
+  onPressed: connectNotionWorkspace,
 )
 ```
 

@@ -12,7 +12,24 @@
 - 위젯 로고를 받는 기존 `SocialLoginButton` API는 유지합니다.
 - 예제는 자체 중립 데모 이미지를 사용하며 실제 브랜드 로고나 승인된 버튼이 아닙니다.
 
-## 검증과 제한
+## README와 선택기 확인
+
+pub.dev의 [패키지 소개 페이지](https://dart.dev/tools/pub/writing-package-pages)는
+게시할 버전의 루트 [README.md](../README.md)를 사용합니다. GitHub Pages를 배포해도
+이미 게시한 버전의 README는 바뀌지 않습니다.
+
+1. README의 첫 예제를 새 Flutter 앱에서 실행하고 버튼을 눌러 콜백을 확인합니다.
+   두 번째 예제는 [시작하기](../landing/getting-started.html)의 `event-code`와 같습니다.
+2. 미리보기는 공개 버전의 `SocialButton.custom`과 Material 아이콘을 사용한
+   [Flutter 실행 화면](images/buttons-preview.png)입니다. `docs/`는 게시 대상에서 제외하므로
+   README는 GitHub 원본 이미지의 절대 URL을 사용합니다. 업로드 전에 URL을 확인합니다.
+3. 모듈을 갱신할 때는 [선택기](../landing/integration.js)와 [Git 예시](../packages/README.md)의
+   커밋을 함께 검토합니다. 복사한 설정과 Markdown의 설정이 같은지 비교하고,
+   별도 앱에서 Git과 로컬 경로 각각 `fvm flutter pub get`과 `fvm flutter analyze`를 실행합니다.
+4. `fvm dart pub publish --dry-run`으로 README 포함 여부와 `landing/`, `packages/`,
+   `docs/`, 브랜드 이미지 제외 여부를 확인합니다. 게시에는 별도 승인이 필요합니다.
+
+## 초기 코드 전용 전환 당시의 검증과 제한
 
 코드 전용 수정 후 Flutter 3.29.0과 3.29.2에서 루트 58·예제 7개 테스트와
 양쪽 분석이 통과했습니다. 번들 파일 검증은 앱 자산 로딩·무색조·외형별

@@ -5,14 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="Choose, order, shape, theme, preview, and export Flutter social login buttons for 35 providers."
+      content="Preview 35 Flutter sign-in and service connection buttons. Copy Dart, choose optional SDK modules and download setup steps for your app."
     />
-    <title>Button chooser — social_signin_kit</title>
+    <title>Flutter sign-in buttons — social_signin_kit</title>
     <link rel="icon" href="data:," />
     <link rel="alternate" hreflang="en" href="index.html" />
     <link rel="alternate" hreflang="ko" href="index.html?lang=ko" />
     <link rel="stylesheet" href="styles.css" />
     <script src="i18n.js" defer></script>
+    <script src="integration.js" defer></script>
     <script src="chooser.js" defer></script>
   </head>
   <body data-page="chooser">
@@ -53,77 +54,25 @@
     </header>
 
     <main id="chooser">
-      <section class="page-grid chooser-hero">
-        <div class="page-grid__content chooser-hero__grid">
-          <div class="chooser-hero__copy">
-            <p class="eyebrow" data-i18n="chooser.eyebrow">
-              35 providers / one app-ready handoff
-            </p>
-            <h1 data-i18n="chooser.title">
-              Compose the login screen you want.
-            </h1>
-            <p class="hero__lead" data-i18n="chooser.lead">
-              Choose providers, set their order, then pick a list direction and
-              shape. The live preview, Dart, asset manifest, and agent handoff
-              stay in sync.
-            </p>
-          </div>
-          <div
-            class="chooser-hero__proof"
-            aria-label="Workflow summary"
-            data-i18n-aria-label="chooser.workflowAria"
-          >
-            <span data-i18n="chooser.workflow.compose">01 compose</span>
-            <span data-i18n="chooser.workflow.handoff">02 hand off</span>
-          </div>
-          <div class="status-strip chooser-hero__status">
-            <span
-              class="status-strip__label"
-              data-i18n="chooser.unpublished"
-              >pub.dev 0.2.1</span
-            >
-            <span data-i18n="chooser.unpublishedNote"
-              >Add social_signin_kit ^0.2.1 from pub.dev. Pinned Git or local
-              path dependencies are for package development only.</span
-            >
-          </div>
-        </div>
-      </section>
-
-      <section class="page-grid page-grid--sheet chooser-workspace">
+      <section class="page-grid chooser-workspace">
         <div class="page-grid__content chooser-stack">
-          <section class="chooser-step" aria-labelledby="compose-heading">
-            <header class="chooser-step__header">
-              <p class="step-index" data-i18n="chooser.compose.index">
-                01 / compose
+          <section class="chooser-step compose-grid" aria-labelledby="chooser-title">
+            <div class="chooser-hero__copy">
+              <a class="eyebrow package-version" href="https://pub.dev/packages/social_signin_kit">
+                pub.dev · v0.2.1 <span aria-hidden="true">↗</span>
+              </a>
+              <h1 id="chooser-title" data-i18n="chooser.title">Social sign-in buttons for Flutter.</h1>
+              <p class="hero__lead" data-i18n="chooser.lead">
+                Pick from 35 providers, copy the Dart widgets and connect your app with just the SDKs you need.
               </p>
-              <h2 id="compose-heading" data-i18n="chooser.compose.title">
-                Compose services, order, shape, and appearance.
-              </h2>
-              <p data-i18n="chooser.compose.body">
-                Choose providers, then drag them into exact order inside the
-                live preview. Restrictions come from provider-specific catalog
-                evidence; unverified options remain explicit package choices.
-              </p>
-              <p
-                class="catalog-status"
-                data-catalog-status
-                role="status"
-                aria-live="polite"
-                data-i18n="chooser.choose.loading"
-              >
-                Loading 35 provider logos…
-              </p>
-              <button
-                type="button"
-                class="button button-outline"
-                data-catalog-retry
-                hidden
-              >
-                Retry loading logos
-              </button>
-            </header>
-            <div class="compose-grid">
+              <nav class="chooser-hero__proof" aria-label="Workflow" data-i18n-aria-label="chooser.workflowAria">
+                <a href="#compose" data-i18n="chooser.workflow.compose">Buttons</a>
+                <a href="#handoff" data-i18n="chooser.workflow.handoff">Dart code</a>
+                <a href="#integration" data-i18n="chooser.workflow.integrate" hidden>SDK setup</a>
+              </nav>
+            </div>
+
+            <div class="compose-rail">
               <article
                 class="preview-card"
                 id="preview-panel"
@@ -131,18 +80,8 @@
                 aria-labelledby="preview-heading"
               >
                 <div class="panel-heading">
-                  <div>
-                    <p
-                      class="section-kicker"
-                      data-i18n="chooser.preview.kicker"
-                    >
-                      Live preview
-                    </p>
-                    <h3 id="preview-heading" data-i18n="chooser.preview.title">
-                      Your login screen
-                    </h3>
-                  </div>
-                  <span class="preview-card__note" data-i18n="chooser.preview.note">real local logos</span>
+                  <h2 class="section-kicker" id="preview-heading" data-i18n="chooser.preview.kicker">Live preview</h2>
+                  <p class="selection-status" data-selection-status role="status" aria-live="polite"></p>
                   <button
                     class="button-link button-link--secondary preview-toggle"
                     type="button"
@@ -150,17 +89,9 @@
                     data-i18n="chooser.preview.collapse"
                     aria-expanded="true"
                     aria-controls="preview-content"
-                  >Collapse preview</button>
+                  >Collapse</button>
                 </div>
                 <div class="preview-card__content" id="preview-content">
-                  <p
-                    class="preview-card__hint"
-                    id="preview-reorder-hint"
-                    data-i18n="chooser.preview.reorderHint"
-                  >
-                    Drag a preview button to reorder. Arrow keys move the focused
-                    button.
-                  </p>
                   <div
                     class="chooser-preview"
                     data-live-preview
@@ -176,6 +107,9 @@
                       Loading preview…
                     </p>
                   </div>
+                  <p class="preview-card__hint" id="preview-reorder-hint" data-i18n="chooser.preview.reorderHint">
+                    Drag a button or use the arrow keys to reorder.
+                  </p>
                 </div>
                 <p
                   class="visually-hidden"
@@ -191,7 +125,7 @@
               >
                 <fieldset class="segment-fieldset">
                   <legend data-i18n="chooser.direction.legend">
-                    List direction
+                    Layout
                   </legend>
                   <div class="segment-control">
                     <label>
@@ -215,7 +149,7 @@
                 </fieldset>
 
                 <fieldset class="segment-fieldset">
-                  <legend data-i18n="chooser.shape.legend">Button shape</legend>
+                  <legend data-i18n="chooser.shape.legend">Shape</legend>
                   <div class="segment-control">
                     <label>
                       <input
@@ -257,7 +191,7 @@
 
                 <fieldset class="segment-fieldset">
                   <legend data-i18n="chooser.appearance.legend">
-                    Service appearance
+                    Appearance
                   </legend>
                   <div class="segment-control">
                     <label>
@@ -290,12 +224,6 @@
                 </fieldset>
 
                 <p
-                  class="selection-status"
-                  data-selection-status
-                  role="status"
-                  aria-live="polite"
-                ></p>
-                <p
                   class="empty-feedback"
                   data-empty-feedback
                   data-i18n="chooser.empty"
@@ -305,26 +233,54 @@
                   code, and agent handoff.
                 </p>
               </div>
+            </div>
 
-              <div class="provider-picker">
-                <div class="provider-choice-grid" data-provider-grid></div>
+            <div class="provider-picker" id="compose">
+              <header class="chooser-step__header">
+                <p class="step-index" data-i18n="chooser.compose.index">01 / buttons</p>
+                <h2 id="compose-heading" data-i18n="chooser.compose.title">Choose your providers.</h2>
+                <p data-i18n="chooser.compose.body">
+                  Select a provider to add or remove a button. Supply your own permitted logos in the app.
+                </p>
+              </header>
+              <div class="provider-filters" hidden>
+                <label class="provider-search">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="10.5" cy="10.5" r="7" />
+                    <path d="m16 16 5 5" />
+                  </svg>
+                  <input type="search" data-provider-search aria-label="Search providers" placeholder="Search providers"
+                    data-i18n-aria-label="chooser.search" data-i18n-placeholder="chooser.search" aria-controls="provider-list" />
+                </label>
+                <label class="selected-filter">
+                  <input type="checkbox" data-selected-only aria-controls="provider-list" />
+                  <span data-i18n="chooser.selectedOnly">Selected only</span>
+                </label>
+              </div>
+              <p class="catalog-status" data-catalog-status role="status" aria-live="polite"
+                data-i18n="chooser.choose.loading">Loading 35 provider logos…</p>
+              <button type="button" class="button-link button-link--secondary" data-catalog-retry hidden>
+                Retry loading logos
+              </button>
+              <div class="provider-choice-grid" id="provider-list" data-provider-grid></div>
+              <div class="filter-empty" data-no-matches hidden>
+                <p role="status" data-i18n="chooser.noMatches">No matching providers.</p>
+                <button type="button" class="button-link button-link--secondary" data-clear-filter
+                  data-i18n="chooser.resetFilter">Show all providers</button>
               </div>
             </div>
           </section>
 
-          <section class="chooser-step" aria-labelledby="handoff-heading">
+          <section class="chooser-step" id="handoff" aria-labelledby="handoff-heading">
             <header class="chooser-step__header">
               <p class="step-index" data-i18n="chooser.handoff.index">
-                02 / hand off
+                02 / Dart
               </p>
               <h2 id="handoff-heading" data-i18n="chooser.handoff.title">
-                Inspect it, then give it to your agent.
+                Use the buttons in your app.
               </h2>
               <p data-i18n="chooser.handoff.body">
-                The generated Dart uses explicit asset paths for your Flutter
-                app and callback placeholders. The handoff shows where to get
-                each logo, how to verify its hash, and when to convert an SVG
-                with your existing tools.
+                Add social_signin_kit from pub.dev. Register your logo paths and replace each callback with your own function.
               </p>
             </header>
 
@@ -358,14 +314,13 @@
             <div class="export-panel">
               <div class="export-panel__copy">
                 <p class="section-kicker" data-i18n="chooser.export.kicker">
-                  Agent-ready package
+                  Logo sources & setup
                 </p>
                 <h3 data-i18n="chooser.export.title">
-                  One handoff, exact sources and paths.
+                  Keep the asset details with your code.
                 </h3>
                 <p data-i18n="chooser.export.body">
-                  Copy the complete instruction, or download the same data as
-                  human-readable text and machine-readable JSON.
+                  Copy the setup instructions for your agent or save the sources, file paths and checksums as text or JSON.
                 </p>
                 <div class="export-actions">
                   <button
@@ -428,6 +383,75 @@
               </details>
             </div>
           </section>
+
+          <section class="chooser-step" id="integration" aria-labelledby="integration-heading" hidden>
+            <header class="chooser-step__header">
+              <p class="step-index" data-i18n="chooser.integration.index">03 / SDK setup</p>
+              <h2 id="integration-heading" data-i18n="chooser.integration.title">
+                Connect your sign-in flow.
+              </h2>
+              <p data-i18n="chooser.integration.body">
+                Choose a platform and auth service to see the modules you need. Expand a provider for setup steps or download the checklist.
+              </p>
+            </header>
+            <div class="integration-controls">
+              <label>
+                <span data-i18n="chooser.integration.platform">Platform</span>
+                <select data-integration-platform>
+                  <option value="android">Android</option>
+                  <option value="ios">iOS</option>
+                  <option value="web">Web</option>
+                </select>
+              </label>
+              <label>
+                <span data-i18n="chooser.integration.backend">App authentication</span>
+                <select data-integration-backend>
+                  <option value="undecided" data-i18n="chooser.integration.undecided">Choose a service</option>
+                  <option value="custom" data-i18n="chooser.integration.custom">App server</option>
+                  <option value="firebase">Firebase Auth</option>
+                  <option value="supabase">Supabase Auth</option>
+                </select>
+              </label>
+              <button type="button" class="button-link" data-download-plan disabled data-i18n="chooser.integration.download">
+                Download checklist (.md)
+              </button>
+            </div>
+            <p data-integration-empty data-i18n="chooser.integration.empty" hidden>Choose a provider to see the setup steps.</p>
+            <div class="install-block" data-install hidden>
+              <div class="install-copy">
+                <h3 data-i18n="chooser.install.title">Install the selected modules.</h3>
+                <p data-install-note></p>
+                <label>
+                  <span data-i18n="chooser.install.source">Module source</span>
+                  <select data-install-source>
+                    <option value="git" data-i18n="chooser.install.git">Git commit</option>
+                    <option value="path" data-i18n="chooser.install.path">Local path</option>
+                  </select>
+                </label>
+                <p data-i18n="chooser.install.get">Run fvm flutter pub get, then initialize each SDK once.</p>
+              </div>
+              <article class="code-panel" aria-labelledby="install-heading">
+                <div class="code-panel__toolbar">
+                  <span class="code-panel__language" id="install-heading">pubspec.yaml</span>
+                  <button class="copy-button" type="button" data-copy-yaml>
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <rect x="8" y="8" width="11" height="11"></rect>
+                      <path d="M16 8V5H5v11h3"></path>
+                    </svg>
+                    <span class="copy-button__label" data-i18n="chooser.install.copy">Copy YAML</span>
+                  </button>
+                </div>
+                <pre tabindex="0"><code data-install-yaml></code></pre>
+                <p role="status" data-install-status></p>
+              </article>
+            </div>
+            <ol class="integration-plan" data-integration-plan></ol>
+            <div class="integration-links">
+              <a href="#compose" data-i18n="chooser.editProviders">Edit providers</a>
+              <a href="https://github.com/beomq/social_signin_kit/tree/main/packages" data-i18n="chooser.integration.modules">Optional modules and examples</a>
+              <a href="https://github.com/beomq/social_signin_kit/blob/main/docs/AUTH_INTEGRATION.md" data-i18n="chooser.integration.guide">Integration guide (한국어)</a>
+            </div>
+          </section>
         </div>
       </section>
     </main>
@@ -435,7 +459,7 @@
     <footer class="page-grid page-grid--ink site-footer">
       <div class="page-grid__content site-footer__inner">
         <p data-i18n="footer.ui">
-          UI composition only. Authentication remains in the consuming app.
+          The UI package works on its own. Add optional SDKs as needed.
         </p>
         <div class="package-links">
           <a href="https://pub.dev/packages/social_signin_kit">pub.dev <span data-i18n="links.comingSoon">(0.2.1)</span></a>

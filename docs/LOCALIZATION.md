@@ -42,7 +42,7 @@ MaterialApp(
   home: SocialButton(
     social: Social.notion,
     logo: 'assets/brand/notion.png',
-    onPressed: startNotionSignIn,
+    onPressed: connectNotionWorkspace,
   ),
 )
 ```
@@ -67,7 +67,7 @@ SocialButtonList.vertical(
       social: Social.notion,
       logo: 'assets/brand/notion.png',
       label: '워크스페이스 연결',
-      onPressed: startNotionSignIn,
+      onPressed: connectNotionWorkspace,
     ),
   ],
 )
@@ -121,8 +121,8 @@ MaterialApp(
   home: SocialButton(
     social: Social.notion,
     logo: 'assets/brand/notion.png',
-    label: 'auth.continue_with_notion'.tr(),
-    onPressed: startNotionSignIn,
+    label: 'connections.connect_notion'.tr(),
+    onPressed: connectNotionWorkspace,
   ),
 )
 ```

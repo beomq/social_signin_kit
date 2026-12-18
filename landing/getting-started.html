@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="Add social_signin_kit to a Flutter app and connect each button to an app-owned event handler."
+      content="Install the Flutter UI, connect a button to your own callback or choose one of six optional sign-in modules."
     />
     <title>Get started — social_signin_kit</title>
     <link rel="icon" href="data:," />
@@ -55,14 +55,13 @@
       <section class="page-grid doc-hero">
         <div class="page-grid__content doc-hero__inner">
           <p class="eyebrow" data-i18n="getting.eyebrow">
-            Get started / two steps
+            Flutter / quick start
           </p>
           <h1 data-i18n="getting.title">
-            Add the package. Attach your events.
+            Add a sign-in button.
           </h1>
           <p class="hero__lead" data-i18n="getting.lead">
-            The widget owns the button UI. Your app owns what happens after a
-            press: OAuth, loading, errors, tokens, and navigation.
+            Use an existing callback, or choose the modules that fit your sign-in flow.
           </p>
           <p class="status-strip" data-i18n="getting.status">
             The package includes 35 style presets, not provider logo files.
@@ -85,9 +84,7 @@
               fvm flutter pub get in your app directory.
             </p>
             <p class="disclosure-note" data-i18n="getting.dependency.note">
-              For package development only, you can swap in a Git dependency
-              pinned to a verified commit or release tag, or
-              path: /absolute/path/to/social_signin_kit for a local clone.
+              Install the UI on its own. Each optional SDK has separate platform and Flutter requirements.
             </p>
           </header>
 
@@ -135,7 +132,7 @@
               02 / event handlers
             </p>
             <h2 data-i18n="getting.events.title">
-              Pass the events your app already owns.
+              Connect your handler.
             </h2>
             <p data-i18n-html="getting.events.body">
               Each <code>SocialButton</code> receives its own
@@ -143,14 +140,20 @@
               button while your app is busy.
             </p>
             <p class="disclosure-note" data-i18n="getting.events.note">
-              A press starts your handler; it does not prove that sign-in
-              succeeded. Keep request state and authentication results in the
-              app.
+              Show loading on the active button and disable the others.
+              Navigate once the app confirms the session.
             </p>
             <p class="disclosure-note" data-i18n-html="getting.events.assets">
               Register your logo files under flutter/assets in pubspec.yaml.
               Replace the sample paths below with your app's own files.
             </p>
+            <p data-i18n="getting.events.start">
+              Need a new sign-in flow? Pick the platform and the service that issues your session.
+            </p>
+            <div class="integration-links">
+              <a href="index.html#integration" data-i18n="getting.events.checklist">Build a setup checklist</a>
+              <a href="#modules" data-i18n="getting.events.modules">View optional SDK modules</a>
+            </div>
           </header>
 
           <div class="code-panel">
@@ -184,30 +187,62 @@
                 <span class="copy-status" aria-live="polite"></span>
               </div>
             </div>
-            <pre tabindex="0"><code id="event-code">import 'package:social_signin_kit/social_signin_kit.dart';
+            <pre tabindex="0"><code id="event-code">import 'package:flutter/widgets.dart';
+import 'package:social_signin_kit/social_signin_kit.dart';
 
-SocialButtonList.vertical(
-  items: [
-    SocialButton(
-      social: Social.google,
-      logo: 'assets/brand/google.png',
-      isLoading: isSigningIn,
-      onPressed: startGoogleSignIn,
-    ),
-    SocialButton(
-      social: Social.kakao,
-      logo: 'assets/brand/kakao.png',
-      isLoading: isSigningIn,
-      onPressed: startKakaoSignIn,
-    ),
-    SocialButton(
-      social: Social.naver,
-      logo: 'assets/brand/naver.png',
-      isLoading: isSigningIn,
-      onPressed: startNaverSignIn,
-    ),
-  ],
-)</code></pre>
+Widget signInButtons({
+  required VoidCallback onGoogle,
+  required VoidCallback onKakao,
+  Social? pending,
+}) {
+  return SocialButtonList.vertical(
+    items: [
+      SocialButton(
+        social: Social.google,
+        logo: 'assets/social/google.png',
+        isLoading: pending == Social.google,
+        onPressed: pending == null ? onGoogle : null,
+      ),
+      SocialButton(
+        social: Social.kakao,
+        logo: 'assets/social/kakao.png',
+        isLoading: pending == Social.kakao,
+        onPressed: pending == null ? onKakao : null,
+      ),
+    ],
+  );
+}</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="page-grid page-grid--sheet section" id="modules">
+        <div class="page-grid__content install-grid">
+          <header class="step-copy">
+            <p class="step-index" data-i18n="getting.modules.index">03 / optional SDKs</p>
+            <h2 data-i18n="getting.modules.title">Install only what you use.</h2>
+            <p data-i18n="getting.modules.note">These six packages use Git or local paths. Kakao and Naver need your server to issue Firebase custom tokens.</p>
+            <a class="button-link" href="index.html#integration" data-i18n="chooser.workflow.integrate">SDK setup</a>
+          </header>
+          <div class="module-choices">
+            <article>
+              <h3 data-i18n="getting.modules.providers">Get a credential</h3>
+              <p data-i18n="getting.modules.providerInfo">Choose a native provider for your app. Exchange its result with your server or an auth service.</p>
+              <div class="module-links">
+                <a href="https://github.com/beomq/social_signin_kit/tree/main/packages/social_signin_kit_google">Google <span aria-hidden="true">↗</span></a>
+                <a href="https://github.com/beomq/social_signin_kit/tree/main/packages/social_signin_kit_apple">Apple <span aria-hidden="true">↗</span></a>
+                <a href="https://github.com/beomq/social_signin_kit/tree/main/packages/social_signin_kit_kakao">Kakao <span aria-hidden="true">↗</span></a>
+                <a href="https://github.com/beomq/social_signin_kit/tree/main/packages/social_signin_kit_naver">Naver <span aria-hidden="true">↗</span></a>
+              </div>
+            </article>
+            <article>
+              <h3 data-i18n="getting.modules.sessions">Start an app session</h3>
+              <p data-i18n="getting.modules.sessionInfo">Use the service your app already trusts. Hosted Supabase OAuth for Google, Apple or Kakao needs just the Supabase module.</p>
+              <div class="module-links">
+                <a href="https://github.com/beomq/social_signin_kit/tree/main/packages/social_signin_kit_firebase">Firebase <span aria-hidden="true">↗</span></a>
+                <a href="https://github.com/beomq/social_signin_kit/tree/main/packages/social_signin_kit_supabase">Supabase <span aria-hidden="true">↗</span></a>
+              </div>
+            </article>
           </div>
         </div>
       </section>
@@ -219,7 +254,7 @@ SocialButtonList.vertical(
               Compose the buttons
             </p>
             <h2 data-i18n="getting.next.title">
-              Choose providers, shape, and appearance together.
+              Preview your buttons and copy the code.
             </h2>
           </div>
           <a

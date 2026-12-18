@@ -16,6 +16,11 @@ const elements = {
   catalogStatus: document.querySelector("[data-catalog-status]"),
   catalogRetry: document.querySelector("[data-catalog-retry]"),
   providerGrid: document.querySelector("[data-provider-grid]"),
+  filters: document.querySelector(".provider-filters"),
+  search: document.querySelector("[data-provider-search]"),
+  noMatches: document.querySelector("[data-no-matches]"),
+  selectedOnly: document.querySelector("[data-selected-only]"),
+  clearFilter: document.querySelector("[data-clear-filter]"),
   selectionStatus: document.querySelector("[data-selection-status]"),
   emptyFeedback: document.querySelector("[data-empty-feedback]"),
   preview: document.querySelector("[data-live-preview]"),
@@ -26,6 +31,19 @@ const elements = {
   copyDart: document.querySelector("[data-copy-dart]"),
   downloadJson: document.querySelector("[data-download-json]"),
   downloadText: document.querySelector("[data-download-text]"),
+  integration: document.querySelector("#integration"),
+  integrationLink: document.querySelector('a[href="#integration"]'),
+  platform: document.querySelector("[data-integration-platform]"),
+  backend: document.querySelector("[data-integration-backend]"),
+  plan: document.querySelector("[data-integration-plan]"),
+  integrationEmpty: document.querySelector("[data-integration-empty]"),
+  downloadPlan: document.querySelector("[data-download-plan]"),
+  install: document.querySelector("[data-install]"),
+  source: document.querySelector("[data-install-source]"),
+  yaml: document.querySelector("[data-install-yaml]"),
+  installNote: document.querySelector("[data-install-note]"),
+  copyYaml: document.querySelector("[data-copy-yaml]"),
+  installStatus: document.querySelector("[data-install-status]"),
   exportStatus: document.querySelector("[data-export-status]"),
   orderStatus: document.querySelector("[data-order-status]"),
   shapeGuidance: document.querySelector("[data-shape-guidance]"),
@@ -328,10 +346,43 @@ function createLogo(provider, size, source = provider.asset.preview, aspectRatio
   return image;
 }
 
+const searchAliases = {
+  google: "구글", apple: "애플", notion: "노션", github: "깃허브",
+  facebook: "페이스북", instagram: "인스타그램", line: "라인", discord: "디스코드",
+};
+
+function matchesProvider(provider, query) {
+  const normalize = (value) => value.toLowerCase().replace(/\s+/g, "");
+  const term = normalize(query);
+  if (!term) return true;
+  const names = [provider.id, provider.name, provider.label.en, provider.label.ko];
+  if (Object.hasOwn(searchAliases, provider.id)) names.push(searchAliases[provider.id]);
+  return names.some(name => normalize(name).includes(term));
+}
+
+// Filter only the picker. Hidden choices still belong to the preview and exports.
+function filterProviders() {
+  if (!elements.search || !elements.selectedOnly || !elements.noMatches) return;
+  const selectedOnly = elements.selectedOnly.checked;
+  let visible = 0;
+  for (const label of elements.providerGrid.children) {
+    const provider = state.byId.get(label.dataset.providerId);
+    label.hidden = (selectedOnly && !state.selectedIds.includes(provider.id)) ||
+      !matchesProvider(provider, elements.search.value);
+    if (!label.hidden) visible++;
+  }
+  elements.noMatches.hidden = visible > 0 || state.catalog.length === 0;
+}
+
 function renderProviderGrid() {
   const fragment = document.createDocumentFragment();
 
-  for (const provider of state.catalog) {
+  const featured = [...DEFAULT_SELECTION, "naver"];
+  const providers = [
+    ...featured.map(id => state.byId.get(id)).filter(Boolean),
+    ...state.catalog.filter(provider => !featured.includes(provider.id)),
+  ];
+  for (const provider of providers) {
     const label = document.createElement("label");
     label.className = "provider-choice";
     label.dataset.providerId = provider.id;
@@ -349,6 +400,7 @@ function renderProviderGrid() {
         state.selectedIds = state.selectedIds.filter((id) => id !== provider.id);
       }
       renderAll();
+      if (label.hidden) elements.selectedOnly?.focus({ preventScroll: true });
     });
 
     const logo = document.createElement("span");
@@ -365,12 +417,7 @@ function renderProviderGrid() {
       : text.thirdPartyAsset;
     identity.append(name, provenance);
 
-    const check = document.createElement("span");
-    check.className = "provider-choice__check";
-    check.setAttribute("aria-hidden", "true");
-    check.textContent = "✓";
-
-    label.append(checkbox, logo, identity, check);
+    label.append(checkbox, logo, identity);
     fragment.append(label);
   }
 
@@ -383,6 +430,7 @@ function syncProviderGrid() {
     .forEach((checkbox) => {
       checkbox.checked = state.selectedIds.includes(checkbox.value);
     });
+  filterProviders();
 }
 
 function syncPreviewOrderMetadata() {
@@ -430,6 +478,7 @@ function movePreviewItem(id, nextIndex, announce = true) {
   state.selectedIds = nextIds;
   syncPreviewDomOrder();
   updateExportState();
+  renderIntegrationPlan();
   if (announce) {
     const provider = state.byId.get(id);
     elements.orderStatus.textContent = text.movedTo(
@@ -454,7 +503,10 @@ function keyboardMovePreviewItem(event, id) {
   const currentIndex = state.selectedIds.indexOf(id);
   const nextIndex = currentIndex + offset;
   if (nextIndex < 0 || nextIndex >= state.selectedIds.length) return;
-  movePreviewItem(id, nextIndex);
+  if (movePreviewItem(id, nextIndex) && event.currentTarget.isConnected) {
+    // Appending an existing DOM node during reorder drops keyboard focus.
+    event.currentTarget.focus({ preventScroll: true });
+  }
 }
 
 function visualInsertionIndex(clientX, clientY, draggedId) {
@@ -517,6 +569,7 @@ function restoreDragStartOrder() {
   state.selectedIds = [...dragSession.startIds];
   syncPreviewDomOrder();
   updateExportState();
+  renderIntegrationPlan();
 }
 
 function finishPreviewDrag({ cancelled = false } = {}) {
@@ -1190,11 +1243,96 @@ Integration rules:
 - Keep each item's explicit appearance when it differs from the list request; providerDefault is the safe fallback for unsupported light/dark appearances.
 - Treat unverified shape choices as usable package styling, not provider approval and not a prohibition.
 - ${manifest.integration.instruction}
+- Identify the existing app handler and the source of the app session. If supplied, read social-login-integration.md for platform-specific setup. Keep service connections separate from sign-in.
+- Never put credentials in the handoff. Verify cancellation, rejection and the resulting session before changing navigation.
 - Keep loading, duplicate-request prevention, errors, tokens, and navigation in the app.
 - Add or update focused tests for provider order, layout, shape, asset paths, disabled state, and callback wiring.
 - Run the app's focused tests, fvm flutter analyze, and its affected build or real entry point.
 - Report changed files, exact asset sources and hashes, conversion commands, verification results, and authentication behavior actually exercised.
 - Do not claim provider login works unless the real authentication flow was exercised.`;
+}
+
+function buildIntegrationPlan(platform, backend, source = elements.source?.value) {
+  return window.signInIntegration({
+    platform,
+    backend,
+    source,
+    locale,
+    providers: selectedProviders().map((provider) => ({
+      ...provider,
+      callback: callbackName(provider.id),
+    })),
+  });
+}
+
+function renderIntegrationPlan() {
+  if (!elements.integration || elements.integration.hidden) return;
+  try {
+    updateIntegrationPlan();
+  } catch (error) {
+    // loadCatalog clears the entire selection on failure. Keep setup optional.
+    elements.integration.hidden = true;
+    elements.integrationLink.hidden = true;
+    console.warn("Integration checklist unavailable", error);
+  }
+}
+
+function updateIntegrationPlan() {
+  const key = JSON.stringify([
+    locale, elements.platform.value, elements.backend.value, elements.source?.value,
+    state.selectedIds,
+  ]);
+  if (elements.plan.dataset.planKey === key) return;
+  const expanded = new Set(
+    [...elements.plan.querySelectorAll("details[open]")].map((item) => item.dataset.id),
+  );
+  const { rows, markdown, yaml, installNote } = buildIntegrationPlan(
+    elements.platform.value,
+    elements.backend.value,
+  );
+  elements.integrationEmpty.hidden = rows.length > 0;
+  elements.downloadPlan.disabled = !markdown;
+  if (elements.install && elements.yaml && elements.installNote && elements.copyYaml) {
+    elements.install.hidden = !yaml;
+    elements.yaml.textContent = yaml || "";
+    elements.installNote.textContent = installNote || "";
+    resetCopyButton(elements.copyYaml);
+    if (elements.installStatus) elements.installStatus.textContent = "";
+  }
+  elements.plan.replaceChildren();
+  for (const row of rows) {
+    const item = document.createElement("li");
+    const identity = document.createElement("div");
+    const name = document.createElement("strong");
+    name.textContent = row.name;
+    const purpose = document.createElement("span");
+    purpose.textContent = row.purpose;
+    const callback = document.createElement("code");
+    callback.textContent = row.callback;
+    identity.append(name, purpose, callback);
+    const details = document.createElement("details");
+    details.dataset.id = row.id;
+    details.open = expanded.has(row.id);
+    const summary = document.createElement("summary");
+    summary.textContent = row.summary;
+    const steps = document.createElement("ul");
+    for (const step of row.steps) {
+      const entry = document.createElement("li");
+      entry.textContent = step;
+      steps.append(entry);
+    }
+    details.append(summary);
+    for (const module of row.modules) {
+      const link = document.createElement("a");
+      link.textContent = `social_signin_kit_${module}`;
+      link.href = `https://github.com/beomq/social_signin_kit/tree/main/packages/${link.textContent}`;
+      details.append(link);
+    }
+    details.append(steps);
+    item.append(identity, details);
+    elements.plan.append(item);
+  }
+  elements.plan.dataset.planKey = key;
 }
 
 function updateExportState() {
@@ -1234,7 +1372,10 @@ function renderAll(measuring = false) {
   renderCapabilityGuidance();
   renderPreview();
   updateExportState();
-  if (!measuring) window.siteI18n.refreshGeometry();
+  if (!measuring) {
+    renderIntegrationPlan();
+    window.siteI18n.refreshGeometry();
+  }
   if (previewId) {
     elements.preview
       .querySelector(`[data-drag-id="${previewId}"]`)
@@ -1265,27 +1406,29 @@ function setCopyButtonState(button, stateName, label) {
   copyResetTimers.set(button, timer);
 }
 
-async function copyText(button, value, successMessage, fallbackTarget) {
+async function copyText(button, value, successMessage, fallbackTarget, status = elements.exportStatus) {
   if (!value) {
-    elements.exportStatus.textContent = text.copyUnavailable;
+    status.textContent = text.copyUnavailable;
     return;
   }
 
   const requestLocale = locale;
+  const isStale = () => locale !== requestLocale ||
+    (button === elements.copyYaml && value !== elements.yaml.textContent);
   try {
     if (!navigator.clipboard?.writeText) {
       throw new Error("Clipboard API unavailable");
     }
     await navigator.clipboard.writeText(value);
-    if (locale !== requestLocale) return;
+    if (isStale()) return;
     setCopyButtonState(
       button,
       "copied",
       window.siteI18n.t("copy.copied"),
     );
-    elements.exportStatus.textContent = successMessage;
+    status.textContent = successMessage;
   } catch {
-    if (locale !== requestLocale) return;
+    if (isStale()) return;
     const details = fallbackTarget.closest("details");
     if (details) details.open = true;
     if (fallbackTarget instanceof HTMLTextAreaElement) {
@@ -1304,7 +1447,7 @@ async function copyText(button, value, successMessage, fallbackTarget) {
       "failed",
       window.siteI18n.t("copy.failed"),
     );
-    elements.exportStatus.textContent = text.copyFailed;
+    status.textContent = text.copyFailed;
   }
 }
 
@@ -1356,7 +1499,15 @@ document.querySelectorAll('input[name="appearance"]').forEach((input) => {
   });
 });
 
-for (const button of [elements.copyAgent, elements.copyDart]) {
+function resetCopyButton(button) {
+  window.clearTimeout(copyResetTimers.get(button));
+  copyResetTimers.delete(button);
+  button.classList.remove("is-copied", "is-failed");
+  button.querySelector(".copy-button__label").textContent = button.dataset.defaultLabel;
+}
+
+const copyButtons = [elements.copyAgent, elements.copyDart, elements.copyYaml].filter(Boolean);
+for (const button of copyButtons) {
   button.dataset.defaultLabel = button.querySelector(
     ".copy-button__label",
   ).textContent;
@@ -1365,13 +1516,11 @@ for (const button of [elements.copyAgent, elements.copyDart]) {
 window.addEventListener("languagechange", ({ detail }) => {
   locale = detail.locale;
   text = window.siteI18n.chooserMessages;
-  for (const button of [elements.copyAgent, elements.copyDart]) {
-    window.clearTimeout(copyResetTimers.get(button));
-    copyResetTimers.delete(button);
-    button.classList.remove("is-copied", "is-failed");
+  for (const button of copyButtons) {
     button.dataset.defaultLabel = button.querySelector(
       ".copy-button__label",
     ).textContent;
+    resetCopyButton(button);
   }
   elements.exportStatus.textContent = "";
   elements.orderStatus.textContent = "";
@@ -1413,7 +1562,48 @@ elements.downloadText.addEventListener("click", () => {
   );
 });
 
+// Cached HTML or a missing optional script must not block the asset chooser.
+if (
+  typeof window.signInIntegration === "function" &&
+  elements.integration && elements.integrationLink && elements.platform &&
+  elements.backend && elements.plan && elements.integrationEmpty && elements.downloadPlan
+) {
+  elements.integration.hidden = false;
+  elements.integrationLink.hidden = false;
+  elements.platform.addEventListener("change", renderIntegrationPlan);
+  elements.backend.addEventListener("change", renderIntegrationPlan);
+  elements.source?.addEventListener("change", renderIntegrationPlan);
+  elements.copyYaml?.addEventListener("click", () => {
+    copyText(elements.copyYaml, elements.yaml.textContent, window.siteI18n.t("chooser.install.copied"),
+      elements.yaml, elements.installStatus);
+  });
+  elements.downloadPlan.addEventListener("click", () => {
+    const { markdown } = buildIntegrationPlan(elements.platform.value, elements.backend.value);
+    download("social-login-integration.md", markdown, "text/markdown;charset=utf-8");
+  });
+}
+
+elements.search?.addEventListener("input", filterProviders);
+elements.selectedOnly?.addEventListener("change", filterProviders);
+elements.clearFilter?.addEventListener("click", () => {
+  elements.search.value = "";
+  elements.selectedOnly.checked = false;
+  filterProviders();
+  elements.search.focus();
+});
+
 elements.catalogRetry.addEventListener("click", loadCatalog);
+
+// Initial fragment navigation can finish before the 35 choices have a height.
+// Keep a visible destination in view, without pulling readers back after they leave.
+function visibleCatalogAnchor() {
+  const hash = window.location?.hash;
+  if (!["#compose", "#handoff", "#integration"].includes(hash)) return null;
+  const target = document.querySelector(hash);
+  if (!target || target.hidden) return null;
+  const { top, bottom } = target.getBoundingClientRect();
+  return top < window.innerHeight && bottom > 0 ? target : null;
+}
 
 async function loadCatalog() {
   elements.catalogRetry.hidden = true;
@@ -1428,15 +1618,19 @@ async function loadCatalog() {
     }
     const catalog = await response.json();
     assertCatalog(catalog);
+    const anchor = visibleCatalogAnchor();
     state.catalog = catalog;
+    if (elements.filters) elements.filters.hidden = false;
     state.byId = new Map(catalog.map((provider) => [provider.id, provider]));
     state.selectedIds = DEFAULT_SELECTION.filter((id) => state.byId.has(id));
     elements.catalogStatus.textContent = text.catalogReady(catalog.length);
     renderProviderGrid();
     renderAll();
+    anchor?.scrollIntoView({ block: "start", behavior: "instant" });
   } catch (error) {
     console.error(error);
     state.catalog = [];
+    if (elements.filters) elements.filters.hidden = true;
     state.byId = new Map();
     state.selectedIds = [];
     elements.catalogStatus.textContent = text.catalogError;

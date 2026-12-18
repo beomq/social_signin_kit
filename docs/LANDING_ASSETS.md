@@ -16,11 +16,33 @@ from `asset.preview` for each of all 35 providers and exports canonical source
 metadata for the selected providers. The catalog, not the chooser script, is
 the source of truth for asset provenance.
 
+The catalog's per-provider `purpose` matches `SocialLoginProviderData.purpose`.
+It is one of `authentication`, `authorization`, `authenticationAndAuthorization`
+or `unverified`. The [consumer test](../packages/integration_example/test/chooser_catalog_test.dart)
+checks all 35 entries. The [integration checklist](AUTH_INTEGRATION.md) uses
+this classification and the selected platform and auth service to generate
+`social-login-integration.md`. It uses the same order and callback names as the
+Dart export. The top-level `purpose` of the JSON v2 manifest still describes
+the handoff itself. No provider credentials are collected.
+
+Search and the **Selected only** filter affect the picker, never the selection
+order, preview, callbacks or exports. The SDK step shows a copyable YAML block
+only when the chosen flow needs an adapter. Its Git option pins the selected
+modules to one revision. Its local option assumes a sibling checkout named
+`social_signin_kit`. The Markdown download uses the same YAML as the copy button.
+Both options leave the JSON v2 manifest and the asset handoff unchanged.
+
+An older cached catalog can omit `purpose`. A missing or unknown value disables
+SDK recommendations for that entry only. The chooser still exports Dart, JSON
+v2 and the text handoff, even when the checklist script is unavailable. Required
+asset fields are still checked before any export.
+
 Each catalog entry has this shape:
 
 ```json
 {
   "id": "providerEnumName",
+  "purpose": "authentication",
   "name": "Provider",
   "background": "#000000",
   "foreground": "#ffffff",
