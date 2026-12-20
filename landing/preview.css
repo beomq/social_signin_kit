@@ -45,6 +45,11 @@
   inset: 0;
 }
 
+/* A new control has no hit area until Flutter reports its first rectangle. */
+.is-flutter .preview-item:not([data-measured]) {
+  display: none;
+}
+
 .is-flutter .preview-item {
   position: absolute;
   left: var(--x);

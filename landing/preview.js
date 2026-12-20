@@ -10,6 +10,16 @@
   let timer;
   let visible = false;
   let scheduled = false;
+  let revealOnLayout;
+
+  function finishOrder() {
+    surface.classList.remove("is-order-pending");
+    const target = revealOnLayout;
+    revealOnLayout = null;
+    if (target && target === document.activeElement && surface.contains(target)) {
+      target.scrollIntoView({ block: "nearest", inline: "nearest" });
+    }
+  }
 
   function fallback() {
     clearTimeout(timer);
@@ -19,6 +29,7 @@
     previous?.remove();
     ready = false;
     retry.hidden = !latest.items.length;
+    finishOrder();
   }
 
   function send() {
@@ -47,21 +58,26 @@
   function syncBounds(bounds) {
     const items = surface.querySelectorAll("[data-preview-id]");
     if (!Array.isArray(bounds) || bounds.length !== items.length || !items.length) return;
-    let bottom = 0;
     for (const [index, item] of items.entries()) {
       const rect = bounds[index];
       if (!Array.isArray(rect) || rect.length !== 4 || !rect.every(Number.isFinite) ||
           rect[2] <= 0 || rect[3] <= 0 || item.dataset.previewId !== latest.items[index].id) {
         return;
       }
+    }
+    let bottom = 0;
+    for (const [index, item] of items.entries()) {
+      const rect = bounds[index];
       for (const [i, key] of ["x", "y", "w", "h"].entries()) {
         item.style.setProperty(`--${key}`, `${rect[i]}px`);
       }
+      item.dataset.measured = "";
       bottom = Math.max(bottom, rect[1] + rect[3]);
     }
     clearTimeout(timer);
     frame.style.height = `${Math.ceil(bottom)}px`;
     surface.classList.add("is-flutter");
+    finishOrder();
   }
 
   window.addEventListener("message", ({ source, origin, data }) => {
@@ -96,13 +112,19 @@
     }
   });
 
-  window.updateButtonPreview = (selection) => {
+  window.updateButtonPreview = (selection, { reordered, keyboardTarget } = {}) => {
     latest = { ...selection, type: "preview:render", revision: ++revision };
-    surface.classList.remove("is-flutter");
+    const live = surface.classList.contains("is-flutter");
+    if (live && reordered) surface.classList.add("is-order-pending");
+    revealOnLayout = live ? keyboardTarget : null;
+    // Flutter keeps painting the previous list while the new logos load.
+    // Switching to HTML in between changes the font, geometry and scroll range.
     retry.textContent = selection.locale === "ko"
       ? "HTML 미리보기 사용 중 · Flutter 다시 불러오기"
       : "Showing HTML preview · Retry Flutter";
     if (!selection.items.length) {
+      surface.classList.remove("is-flutter");
+      finishOrder();
       visible = false;
       observer.disconnect();
       if (!ready) fallback();

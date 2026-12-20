@@ -55,7 +55,7 @@ test("a tap or a stationary release after a layout change preserves the intended
   const button = {
     ...control,
     focus() {}, setPointerCapture() {}, hasPointerCapture: () => false,
-    closest: () => ({ classList: classes }),
+    closest: selector => selector === ".preview-item" ? { classList: classes } : null,
   };
   let shifted = false;
   const preview = {
@@ -100,6 +100,33 @@ test("a tap or a stationary release after a layout change preserves the intended
   const release = tap(catalog, button, 12, () => { shifted = true; });
   assert.equal(release.dragging, false);
   assert.match(release.dart, /Social\.google[\s\S]*Social\.apple[\s\S]*Social\.kakao/);
+});
+
+test("a pending control without a hit area is not a drop target", () => {
+  const preview = {
+    ...control,
+    querySelector(selector) {
+      const width = selector.includes("naver") ? 0 : 150;
+      return { getBoundingClientRect: () => ({
+        left: 0, top: 0, bottom: 48, width, height: 48,
+      }) };
+    },
+  };
+  const dropBelowApple = runInNewContext(chooser + `
+    (direction, ids) => {
+      state.selectedIds = ids;
+      state.direction = direction;
+      return visualInsertionIndex(80, 60, "google");
+    }
+  `, {
+    ...context,
+    CSS: { escape: id => id },
+    document: { ...context.document, querySelector: () => preview },
+  });
+  for (const direction of ["vertical", "horizontal"]) {
+    assert.equal(dropBelowApple(direction, ["google", "apple", "naver"]), 1);
+    assert.equal(dropBelowApple(direction, ["google", "naver", "apple"]), 2);
+  }
 });
 
 test("each archive export includes the hash of its selected PNG member", () => {

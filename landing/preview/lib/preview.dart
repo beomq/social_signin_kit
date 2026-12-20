@@ -61,7 +61,7 @@ class Preview {
   }
 }
 
-class ButtonPreview extends StatelessWidget {
+class ButtonPreview extends StatefulWidget {
   const ButtonPreview({
     super.key,
     required this.preview,
@@ -72,10 +72,22 @@ class ButtonPreview extends StatelessWidget {
   final ValueChanged<List<Rect>> onLayout;
 
   @override
+  State<ButtonPreview> createState() => _ButtonPreviewState();
+}
+
+class _ButtonPreviewState extends State<ButtonPreview> {
+  // A measurement key belongs to the provider, not its index or this frame.
+  final _keys = <Social, GlobalKey>{};
+
+  @override
   Widget build(BuildContext context) {
+    final preview = widget.preview;
+    final onLayout = widget.onLayout;
     // The host owns drag, keyboard focus and scrolling. Report the actual
     // hit rectangles, including wrapped rows and provider-specific heights.
-    final keys = [for (final _ in preview.items) GlobalKey()];
+    final keys = [
+      for (final item in preview.items) _keys[item.provider] ??= GlobalKey(),
+    ];
     final items = [
       for (final (i, item) in preview.items.indexed)
         SocialButton.custom(

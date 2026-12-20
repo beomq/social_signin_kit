@@ -114,4 +114,32 @@ void main() {
     expect(bounds.first, const Rect.fromLTWH(31, 0, 48, 48));
     expect(bounds.last, const Rect.fromLTWH(31, 120, 48, 48));
   });
+
+  testWidgets('adding a provider preserves existing buttons and their layout', (
+    tester,
+  ) async {
+    final initial = selection(false);
+    final before = await render(tester, initial);
+    final button = find.byWidgetPredicate(
+      (widget) => widget is SocialButton && widget.social == Social.google,
+    );
+    final original = tester.element(button);
+    final after = await render(
+      tester,
+      Preview(
+        revision: 2,
+        locale: initial.locale,
+        horizontal: initial.horizontal,
+        shape: initial.shape,
+        appearance: initial.appearance,
+        items: [
+          ...initial.items,
+          PreviewItem(Social.naver, SocialButtonAppearance.dark, 1, logo),
+        ],
+      ),
+    );
+    expect(tester.element(button), same(original));
+    expect(after.take(before.length), before);
+    expect(after.last.top, greaterThan(before.last.bottom));
+  });
 }
