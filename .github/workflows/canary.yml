@@ -24,10 +24,14 @@ jobs:
           cache: true
       - run: flutter --version
       - run: flutter pub get
+      - working-directory: landing/preview
+        run: flutter pub get
       # Beta may deprecate APIs that the pinned lanes still need. Report its
       # infos without failing, so only real breakage turns the canary red.
       - run: flutter analyze ${{ matrix.channel == 'beta' && '--no-fatal-infos' || '' }}
       - run: flutter test
+      - working-directory: landing/preview
+        run: flutter test
       - working-directory: example
         run: flutter pub get
       - working-directory: example

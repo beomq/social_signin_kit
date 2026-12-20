@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>social_signin_kit preview</title>
+    <style>body { margin: 0; background: #fffdf7; }</style>
+  </head>
+  <body>
+    <script>
+      function connectPreview(render) {
+        window.addEventListener("message", (event) => {
+          if (event.source !== parent || event.origin !== location.origin ||
+              event.data?.type !== "preview:render") return;
+          render(JSON.stringify(event.data));
+        });
+        parent.postMessage({ type: "preview:ready" }, location.origin);
+      }
+      function reportPreview(message) {
+        parent.postMessage(JSON.parse(message), location.origin);
+      }
+    </script>
+    <script src="flutter_bootstrap.js" async></script>
+  </body>
+</html>

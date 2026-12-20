@@ -51,8 +51,19 @@ jobs:
           flutter-version: ${{ matrix.flutter }}
           cache: true
       - run: flutter pub get
+      - working-directory: landing/preview
+        run: flutter pub get
       - run: flutter analyze
       - run: flutter test
+      - name: Test the Flutter preview
+        working-directory: landing/preview
+        run: |
+          flutter analyze
+          flutter test
+      - name: Build and stage the Pages preview
+        run: |
+          (cd landing/preview && flutter build web --release --no-web-resources-cdn)
+          bash landing/tools/stage.sh
       - working-directory: example
         run: flutter pub get
       - working-directory: example
@@ -65,7 +76,7 @@ jobs:
       # the same SDK that `fvm dart format` uses locally.
       - name: Check formatting
         if: matrix.lane == 'floor'
-        run: dart format --output=none --set-exit-if-changed lib test example/lib example/test
+        run: dart format --output=none --set-exit-if-changed lib test example/lib example/test landing/preview/lib landing/preview/test
       - run: dart pub publish --dry-run
       - name: Score the package like pub.dev
         if: matrix.lane == 'current'

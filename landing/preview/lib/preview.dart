@@ -1,0 +1,120 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:social_signin_kit/social_signin_kit.dart';
+
+class PreviewItem {
+  const PreviewItem(this.provider, this.appearance, this.ratio, this.logo);
+
+  final Social provider;
+  final SocialButtonAppearance appearance;
+  final double ratio;
+  final ImageProvider logo;
+}
+
+class Preview {
+  const Preview({
+    required this.revision,
+    required this.locale,
+    required this.horizontal,
+    required this.shape,
+    required this.appearance,
+    required this.items,
+  });
+
+  final int revision;
+  final Locale locale;
+  final bool horizontal;
+  final SocialButtonShape shape;
+  final SocialButtonAppearance appearance;
+  final List<PreviewItem> items;
+
+  factory Preview.fromJson(Map<String, dynamic> data) {
+    final items = <PreviewItem>[];
+    for (final row in data['items'] as List) {
+      final path = row['logo'] as String;
+      final logo = Uri.base.resolve('../$path');
+      final root = Uri.base.resolve('../thumbs/');
+      if (!logo.toString().startsWith(root.toString())) {
+        throw const FormatException('Expected a local preview thumbnail.');
+      }
+      items.add(
+        PreviewItem(
+          Social.values.byName(row['id']),
+          SocialButtonAppearance.values.byName(row['appearance']),
+          (row['ratio'] as num).toDouble(),
+          NetworkImage(logo.toString()),
+        ),
+      );
+    }
+    return Preview(
+      revision: data['revision'],
+      locale: Locale(data['locale']),
+      horizontal: data['direction'] == 'horizontal',
+      shape: SocialButtonShape.values.byName(data['shape']),
+      appearance: SocialButtonAppearance.values.byName(data['appearance']),
+      items: items,
+    );
+  }
+}
+
+class ButtonPreview extends StatelessWidget {
+  const ButtonPreview({
+    super.key,
+    required this.preview,
+    required this.onLayout,
+  });
+
+  final Preview preview;
+  final ValueChanged<List<Rect>> onLayout;
+
+  @override
+  Widget build(BuildContext context) {
+    // The host owns drag, keyboard focus and scrolling. Report the actual
+    // hit rectangles, including wrapped rows and provider-specific heights.
+    final keys = [for (final _ in preview.items) GlobalKey()];
+    final items = [
+      for (final (i, item) in preview.items.indexed)
+        SocialButton.custom(
+          key: keys[i],
+          social: item.provider,
+          appearance: item.appearance,
+          logoAspectRatio: item.ratio,
+          logo: Image(image: item.logo, fit: BoxFit.contain),
+          onPressed: () {},
+        ),
+    ];
+    final list = preview.horizontal
+        ? SocialButtonList.horizontal
+        : SocialButtonList.vertical;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!context.mounted) return;
+          final bounds = <Rect>[];
+          for (final key in keys) {
+            final box = key.currentContext?.findRenderObject();
+            if (box is! RenderBox || !box.hasSize) return;
+            final rect = box.localToGlobal(Offset.zero) & box.size;
+            bounds.add(
+              preview.shape == SocialButtonShape.circle
+                  ? Rect.fromCenter(center: rect.center, width: 48, height: 48)
+                  : rect,
+            );
+          }
+          onLayout(bounds);
+        });
+        return SingleChildScrollView(
+          physics: const NeverScrollableScrollPhysics(),
+          child: Center(
+            child: list(
+              items: items,
+              shape: preview.shape,
+              appearance: preview.appearance,
+              locale: preview.locale,
+              spacing: preview.horizontal ? 8 : 12,
+            ),
+          ),
+        );
+      },
+    );
+  }
+}

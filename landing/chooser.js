@@ -63,6 +63,7 @@ const dragSession = {
   pointerId: null,
   providerId: null,
   startIds: [],
+  start: null,
   control: null,
 };
 
@@ -334,9 +335,15 @@ function scaledLogoSize(provider, containerSize) {
   );
 }
 
-function createLogo(provider, size, source = provider.asset.preview, aspectRatio = 1) {
+function thumbnailPath(source) {
+  return source.replace(/^\.\.\/assets\//, "thumbs/").replace(/\.png$/, ".webp");
+}
+
+function createLogo(source, size, aspectRatio = 1, loading = "eager") {
   const image = document.createElement("img");
-  image.src = source;
+  image.loading = loading;
+  image.addEventListener("error", () => { image.src = source; }, { once: true });
+  image.src = thumbnailPath(source);
   image.alt = "";
   image.width = size * aspectRatio;
   image.height = size;
@@ -405,7 +412,7 @@ function renderProviderGrid() {
 
     const logo = document.createElement("span");
     logo.className = "provider-choice__logo";
-    logo.append(createLogo(provider, scaledLogoSize(provider, 32)));
+    logo.append(createLogo(provider.asset.preview, scaledLogoSize(provider, 32), 1, "lazy"));
 
     const identity = document.createElement("span");
     identity.className = "provider-choice__identity";
@@ -453,14 +460,25 @@ function syncPreviewOrderMetadata() {
   });
 }
 
-function syncPreviewDomOrder() {
+function syncPreviewDomOrder(anchorId) {
+  // Keep the active element attached: moving the captured node releases
+  // pointer capture in the middle of a drag and drops keyboard focus.
+  const anchor = elements.preview.querySelector(
+    `[data-preview-id="${CSS.escape(anchorId)}"]`,
+  );
+  let before = anchor;
   for (const id of state.selectedIds) {
+    if (id === anchorId) {
+      before = null;
+      continue;
+    }
     const item = elements.preview.querySelector(
       `[data-preview-id="${CSS.escape(id)}"]`,
     );
-    if (item) elements.preview.append(item);
+    elements.preview.insertBefore(item, before);
   }
   syncPreviewOrderMetadata();
+  updateFlutterPreview();
 }
 
 function movePreviewItem(id, nextIndex, announce = true) {
@@ -476,7 +494,7 @@ function movePreviewItem(id, nextIndex, announce = true) {
   }
 
   state.selectedIds = nextIds;
-  syncPreviewDomOrder();
+  syncPreviewDomOrder(id);
   updateExportState();
   renderIntegrationPlan();
   if (announce) {
@@ -503,10 +521,8 @@ function keyboardMovePreviewItem(event, id) {
   const currentIndex = state.selectedIds.indexOf(id);
   const nextIndex = currentIndex + offset;
   if (nextIndex < 0 || nextIndex >= state.selectedIds.length) return;
-  if (movePreviewItem(id, nextIndex) && event.currentTarget.isConnected) {
-    // Appending an existing DOM node during reorder drops keyboard focus.
-    event.currentTarget.focus({ preventScroll: true });
-  }
+  movePreviewItem(id, nextIndex);
+  event.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" });
 }
 
 function visualInsertionIndex(clientX, clientY, draggedId) {
@@ -545,6 +561,9 @@ function visualInsertionIndex(clientX, clientY, draggedId) {
     row.entries.push(entry);
   }
 
+  // Removing the dragged item may have left an entire row empty.
+  if (clientY < rows[0].top) return 0;
+  if (clientY > rows.at(-1).bottom) return entries.length;
   const row = rows.reduce((closest, candidate) => {
     const distance =
       clientY < candidate.top
@@ -567,7 +586,7 @@ function visualInsertionIndex(clientX, clientY, draggedId) {
 
 function restoreDragStartOrder() {
   state.selectedIds = [...dragSession.startIds];
-  syncPreviewDomOrder();
+  syncPreviewDomOrder(dragSession.providerId);
   updateExportState();
   renderIntegrationPlan();
 }
@@ -576,11 +595,13 @@ function finishPreviewDrag({ cancelled = false } = {}) {
   if (!isPreviewDragging()) return;
   const { pointerId, providerId, control } = dragSession;
   const provider = state.byId.get(providerId);
-  if (cancelled) restoreDragStartOrder();
+  const moved = !dragSession.start;
+  if (cancelled && moved) restoreDragStartOrder();
 
   dragSession.pointerId = null;
   dragSession.providerId = null;
   dragSession.startIds = [];
+  dragSession.start = null;
   dragSession.control = null;
   elements.preview.classList.remove("is-reordering");
   elements.preview
@@ -590,6 +611,7 @@ function finishPreviewDrag({ cancelled = false } = {}) {
     control.releasePointerCapture(pointerId);
   }
   control?.focus({ preventScroll: true });
+  if (!moved) return;
 
   const position = state.selectedIds.indexOf(providerId) + 1;
   elements.orderStatus.textContent = cancelled
@@ -603,17 +625,10 @@ function beginPreviewDrag(event, id, control) {
   dragSession.pointerId = event.pointerId;
   dragSession.providerId = id;
   dragSession.startIds = [...state.selectedIds];
+  dragSession.start = { x: event.clientX, y: event.clientY };
   dragSession.control = control;
   control.focus({ preventScroll: true });
   control.setPointerCapture(event.pointerId);
-  control.closest(".preview-item")?.classList.add("is-dragging");
-  elements.preview.classList.add("is-reordering");
-  const provider = state.byId.get(id);
-  elements.orderStatus.textContent = text.dragStarted(
-    provider.name,
-    state.selectedIds.indexOf(id) + 1,
-    state.selectedIds.length,
-  );
 }
 
 function wirePreviewReorderButton(control, provider) {
@@ -635,38 +650,65 @@ function wirePreviewReorderButton(control, provider) {
   control.addEventListener("pointerdown", (event) => {
     beginPreviewDrag(event, provider.id, control);
   });
-  control.addEventListener("pointermove", (event) => {
-    if (
-      dragSession.pointerId !== event.pointerId ||
-      dragSession.providerId !== provider.id
-    ) {
-      return;
-    }
-    event.preventDefault();
-    movePreviewItem(
-      provider.id,
-      visualInsertionIndex(event.clientX, event.clientY, provider.id),
-      false,
-    );
-  });
-  control.addEventListener("pointerup", (event) => {
-    if (dragSession.pointerId !== event.pointerId) return;
-    event.preventDefault();
-    finishPreviewDrag();
-  });
-  control.addEventListener("pointercancel", (event) => {
-    if (dragSession.pointerId === event.pointerId) {
-      finishPreviewDrag({ cancelled: true });
-    }
-  });
   control.addEventListener("lostpointercapture", () => {
     if (dragSession.control === control) finishPreviewDrag();
   });
 }
 
+// Some hosts deliver moves and the release to the item under the pointer
+// even after capture was requested. Only the original item owns this drag.
+function trackPreviewPointer(event) {
+  if (event.pointerId !== dragSession.pointerId) return;
+  event.preventDefault();
+  const { start, control, providerId: id } = dragSession;
+  if (start) {
+    if (Math.hypot(event.clientX - start.x, event.clientY - start.y) < 6) {
+      if (event.type === "pointerup") finishPreviewDrag();
+      return;
+    }
+    dragSession.start = null;
+    control.closest(".preview-item")?.classList.add("is-dragging");
+    elements.preview.classList.add("is-reordering");
+    elements.orderStatus.textContent = text.dragStarted(
+      state.byId.get(id).name,
+      state.selectedIds.indexOf(id) + 1,
+      state.selectedIds.length,
+    );
+  }
+  movePreviewItem(id, visualInsertionIndex(event.clientX, event.clientY, id), false);
+  if (event.type === "pointerup") finishPreviewDrag();
+}
+
+window.addEventListener("pointermove", trackPreviewPointer);
+window.addEventListener("pointerup", trackPreviewPointer);
+window.addEventListener("pointercancel", (event) => {
+  if (event.pointerId === dragSession.pointerId) finishPreviewDrag({ cancelled: true });
+});
+window.addEventListener("blur", () => finishPreviewDrag({ cancelled: true }));
+
+function updateFlutterPreview() {
+  window.updateButtonPreview?.({
+    direction: state.direction,
+    shape: effectiveShape(),
+    appearance: effectiveListAppearance(),
+    locale,
+    items: selectedProviders().map(provider => {
+      const visual = providerVisual(provider);
+      return {
+        id: provider.id,
+        appearance: visual.appearance,
+        ratio: runtimeLogoAspectRatio(provider),
+        logo: thumbnailPath(visual.preview),
+      };
+    }),
+  });
+}
+
 function renderPreview() {
   const fragment = document.createDocumentFragment();
-  elements.preview.className = `chooser-preview chooser-preview--${state.direction}`;
+  elements.preview.closest(".chooser-preview").classList.toggle(
+    "chooser-preview--horizontal", state.direction === "horizontal",
+  );
   const shape = effectiveShape();
 
   state.selectedIds.forEach((id, index) => {
@@ -704,7 +746,7 @@ function renderPreview() {
     const aspectRatio = shape === "circle" ? 1 : runtimeLogoAspectRatio(provider);
     logo.style.inlineSize = `${logoSize * aspectRatio}px`;
     logo.style.blockSize = `${logoSize}px`;
-    logo.append(createLogo(provider, logoSize, visual.preview, aspectRatio));
+    logo.append(createLogo(visual.preview, logoSize, aspectRatio));
     button.append(logo);
 
     if (shape !== "circle") {
@@ -726,6 +768,7 @@ function renderPreview() {
   }
 
   elements.preview.replaceChildren(fragment);
+  updateFlutterPreview();
 }
 
 function capabilityDisclosure(list) {
@@ -944,10 +987,13 @@ function buildDart() {
         shape !== "circle" && aspectRatio !== 1
           ? `\n      logoAspectRatio: ${aspectRatio},`
           : "";
+      const effective = effectiveProviderAppearance(provider);
+      const override = effective === appearance
+        ? ""
+        : `\n      appearance: SocialButtonAppearance.${effective},`;
       return `    SocialButton(
       social: Social.${id},
-      logo: '${appAssetPath(id)}',${ratioParameter}
-      appearance: SocialButtonAppearance.${effectiveProviderAppearance(provider)},
+      logo: '${appAssetPath(id)}',${ratioParameter}${override}
       onPressed: ${callback},
     )`;
     })
@@ -1363,7 +1409,7 @@ function updateExportState() {
   return { dartCode, manifest, handoff };
 }
 
-function renderAll(measuring = false) {
+function renderAll() {
   const active = document.activeElement;
   const previewId = active?.closest("[data-preview-id]")?.dataset.previewId;
   elements.catalogRetry.textContent =
@@ -1372,23 +1418,13 @@ function renderAll(measuring = false) {
   renderCapabilityGuidance();
   renderPreview();
   updateExportState();
-  if (!measuring) {
-    renderIntegrationPlan();
-    window.siteI18n.refreshGeometry();
-  }
+  renderIntegrationPlan();
   if (previewId) {
     elements.preview
       .querySelector(`[data-drag-id="${previewId}"]`)
       ?.focus({ preventScroll: true });
   }
 }
-
-window.addEventListener("geometrylocale", ({ detail }) => {
-  locale = detail.locale;
-  text = window.siteI18n.messagesFor(detail.locale);
-  if (isPreviewDragging()) return;
-  renderAll(true);
-});
 
 function setCopyButtonState(button, stateName, label) {
   const labelElement = button.querySelector(".copy-button__label");
@@ -1475,7 +1511,6 @@ document.querySelector("[data-preview-toggle]").addEventListener("click", (event
     ? "chooser.preview.expand"
     : "chooser.preview.collapse";
   toggle.textContent = window.siteI18n.t(toggle.dataset.i18n);
-  window.siteI18n.refreshGeometry();
 });
 
 document.querySelectorAll('input[name="direction"]').forEach((input) => {
@@ -1514,6 +1549,7 @@ for (const button of copyButtons) {
 }
 
 window.addEventListener("languagechange", ({ detail }) => {
+  if (isPreviewDragging()) finishPreviewDrag({ cancelled: true });
   locale = detail.locale;
   text = window.siteI18n.chooserMessages;
   for (const button of copyButtons) {
@@ -1530,8 +1566,10 @@ window.addEventListener("languagechange", ({ detail }) => {
       : state.catalog.length
         ? text.catalogReady(state.catalog.length)
         : text.loading;
-  renderProviderGrid();
-  renderAll();
+  if (state.catalog.length) {
+    renderProviderGrid();
+    renderAll();
+  }
 });
 
 elements.copyAgent.addEventListener("click", () => {
@@ -1641,4 +1679,8 @@ async function loadCatalog() {
   }
 }
 
-loadCatalog();
+window.siteI18n.ready.then(() => {
+  locale = window.siteI18n.locale;
+  text = window.siteI18n.chooserMessages;
+  loadCatalog();
+});

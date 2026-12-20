@@ -1,0 +1,101 @@
+(() => {
+  "use strict";
+  const surface = document.querySelector(".preview-surface");
+  if (!surface) return;
+  const retry = document.querySelector("[data-preview-retry]");
+  let frame;
+  let ready = false;
+  let latest;
+  let revision = 0;
+  let timer;
+
+  function fallback() {
+    clearTimeout(timer);
+    surface.classList.remove("is-flutter");
+    const previous = frame;
+    frame = null;
+    previous?.remove();
+    ready = false;
+    retry.hidden = !latest.items.length;
+  }
+
+  function send() {
+    if (!ready || !latest.items.length) return;
+    frame.contentWindow.postMessage(latest, location.origin);
+    clearTimeout(timer);
+    timer = setTimeout(fallback, 10000);
+  }
+
+  function start() {
+    if (frame || !latest?.items.length) return;
+    retry.hidden = true;
+    frame = document.createElement("iframe");
+    frame.src = "preview/index.html";
+    frame.tabIndex = -1;
+    frame.title = "Flutter";
+    frame.setAttribute("aria-hidden", "true");
+    frame.addEventListener("error", (event) => {
+      if (event.target === frame) fallback();
+    }, { once: true });
+    surface.prepend(frame);
+    timer = setTimeout(fallback, 20000);
+  }
+
+  function syncBounds(bounds) {
+    const items = surface.querySelectorAll("[data-preview-id]");
+    if (!Array.isArray(bounds) || bounds.length !== items.length || !items.length) return;
+    let bottom = 0;
+    for (const [index, item] of items.entries()) {
+      const rect = bounds[index];
+      if (!Array.isArray(rect) || rect.length !== 4 || !rect.every(Number.isFinite) ||
+          rect[2] <= 0 || rect[3] <= 0 || item.dataset.previewId !== latest.items[index].id) {
+        return;
+      }
+      for (const [i, key] of ["x", "y", "w", "h"].entries()) {
+        item.style.setProperty(`--${key}`, `${rect[i]}px`);
+      }
+      bottom = Math.max(bottom, rect[1] + rect[3]);
+    }
+    clearTimeout(timer);
+    frame.style.height = `${Math.ceil(bottom)}px`;
+    surface.classList.add("is-flutter");
+  }
+
+  window.addEventListener("message", ({ source, origin, data }) => {
+    if (!frame || source !== frame.contentWindow || origin !== location.origin) return;
+    if (data?.type === "preview:ready") {
+      ready = true;
+      send();
+    } else if (ready && data?.revision === latest.revision) {
+      if (data.type === "preview:layout") syncBounds(data.bounds);
+      if (data.type === "preview:error") fallback();
+    }
+  });
+
+  retry.addEventListener("click", start);
+  const observer = new IntersectionObserver((entries) => {
+    if (!entries.some(entry => entry.isIntersecting)) return;
+    observer.disconnect();
+    if ("requestIdleCallback" in window) {
+      window.requestIdleCallback(start, { timeout: 1500 });
+    } else {
+      requestAnimationFrame(() => requestAnimationFrame(start));
+    }
+  });
+
+  window.updateButtonPreview = (selection) => {
+    latest = { ...selection, type: "preview:render", revision: ++revision };
+    surface.classList.remove("is-flutter");
+    retry.textContent = selection.locale === "ko"
+      ? "HTML 미리보기 사용 중 · Flutter 다시 불러오기"
+      : "Showing HTML preview · Retry Flutter";
+    if (!selection.items.length) {
+      observer.disconnect();
+      if (!ready) fallback();
+      else clearTimeout(timer);
+      return;
+    }
+    if (!frame && retry.hidden) observer.observe(surface);
+    send();
+  };
+})();
