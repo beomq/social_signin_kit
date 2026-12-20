@@ -1,9 +1,12 @@
 import 'dart:convert';
-import 'dart:ui' show SemanticsAction;
 
-import 'package:flutter/material.dart';
+// Apps that have not migrated to material_ui still build with this library.
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart' as legacy;
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:social_signin_kit/social_signin_kit.dart';
 
 const _appLogo = 'images/app-logo.png';
@@ -201,6 +204,105 @@ void main() {
     );
   });
 
+  testWidgets('labels follow the app font outside a material_ui theme', (
+    tester,
+  ) async {
+    String? labelFamily() => tester
+        .widget<TextButton>(find.byType(TextButton))
+        .style!
+        .textStyle!
+        .resolve({})!
+        .fontFamily;
+    const button = SocialButton.custom(
+      social: Social.google,
+      logo: SizedBox(),
+      onPressed: _noop,
+    );
+
+    await tester.pumpWidget(
+      legacy.MaterialApp(
+        theme: legacy.ThemeData(fontFamily: 'LegacyAppFont'),
+        home: const legacy.Scaffold(body: Center(child: button)),
+      ),
+    );
+    expect(labelFamily(), 'LegacyAppFont');
+
+    await tester.pumpWidget(
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        builder: (context, child) => const DefaultTextStyle(
+          style: TextStyle(fontFamily: 'AmbientFont'),
+          child: Center(child: button),
+        ),
+      ),
+    );
+    expect(labelFamily(), 'AmbientFont');
+
+    await tester.pumpWidget(
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        builder: (context, child) => const DefaultTextStyle(
+          style: TextStyle(
+            fontFamily: 'UnderlinedFont',
+            decoration: TextDecoration.underline,
+          ),
+          child: Center(child: button),
+        ),
+      ),
+    );
+    expect(labelFamily(), 'UnderlinedFont');
+
+    // Without a Material surface the ambient style is Material's underlined
+    // monospace warning, which the label must not adopt.
+    await tester.pumpWidget(
+      const legacy.MaterialApp(home: Center(child: button)),
+    );
+    expect(
+      labelFamily(),
+      ThemeData.fallback().textTheme.labelLarge!.fontFamily,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('asset logos decode at the displayed logo height', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.resetDevicePixelRatio);
+    for (final (social, size, logoExtent) in [
+      (Social.google, 48.0, 20.0),
+      (Social.kakao, 48.0, 48.0),
+      (Social.line, 44.0, 30.0),
+      (Social.notion, 64.0, 24.0),
+    ]) {
+      // Use the view's pixel ratio; _app replaces MediaQuery with defaults.
+      await tester.pumpWidget(
+        DefaultAssetBundle(
+          bundle: _LogoBundle(),
+          child: MaterialApp(
+            home: Scaffold(
+              body: Center(
+                child: SocialButton(
+                  social: social,
+                  logo: _appLogo,
+                  size: size,
+                  onPressed: _noop,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      final image = tester.widget<Image>(find.byType(Image));
+      final provider = image.image as ResizeImage;
+      expect(provider.height, (logoExtent * 2).ceil(), reason: social.name);
+      expect(provider.width, isNull);
+      expect(provider.allowUpscaling, isFalse);
+      expect(image.gaplessPlayback, isTrue);
+      expect(_appAsset(image).assetName, _appLogo);
+    }
+  });
+
   testWidgets('every provider and shape loads the consuming app asset', (
     tester,
   ) async {
@@ -218,7 +320,7 @@ void main() {
           bundle: bundle,
         );
         final image = tester.widget<Image>(find.byType(Image));
-        final asset = image.image as AssetImage;
+        final asset = _appAsset(image);
         expect(asset.assetName, _appLogo);
         expect(asset.package, isNull);
         expect(image.fit, BoxFit.contain);
@@ -245,7 +347,7 @@ void main() {
       ),
       bundle: bundle,
     );
-    final asset = tester.widget<Image>(find.byType(Image)).image as AssetImage;
+    final asset = _appAsset(tester.widget<Image>(find.byType(Image)));
     expect(asset.assetName, 'images/custom.png');
     expect(asset.package, isNull);
     expect(bundle.requested, contains('images/custom.png'));
@@ -645,18 +747,13 @@ void main() {
             bundle: bundle,
           );
           final image = tester.widget<Image>(find.byType(Image));
-          final asset = image.image as AssetImage;
+          final asset = _appAsset(image);
           expect(asset.assetName, _appLogo);
           expect(asset.package, isNull);
           expect(image.color, isNull);
           expect(image.colorBlendMode, isNull);
           expect(image.fit, BoxFit.contain);
-          expect(
-            tester
-                .widget<ColorFiltered>(find.byType(ColorFiltered))
-                .colorFilter,
-            const ColorFilter.mode(Colors.transparent, BlendMode.srcATop),
-          );
+          expect(tester.layers.whereType<ColorFilterLayer>(), isEmpty);
           expect(
             find.ancestor(
               of: find.byType(Image),
@@ -845,13 +942,12 @@ void main() {
           onPressed: _noop,
         ),
       ];
-      final list =
-          vertical
-              ? SocialButtonList.vertical(items: items)
-              : SocialButtonList.horizontal(
-                shape: SocialButtonShape.pill,
-                items: items,
-              );
+      final list = vertical
+          ? SocialButtonList.vertical(items: items)
+          : SocialButtonList.horizontal(
+              shape: SocialButtonShape.pill,
+              items: items,
+            );
       await _pump(tester, Row(children: [list]));
       expect(tester.takeException(), isNull);
       if (vertical) {
@@ -1044,8 +1140,9 @@ void main() {
       ),
     );
     expect(tester.getSize(find.byType(Image)), const Size.square(20));
-    final googleStyle =
-        tester.widget<TextButton>(find.byType(TextButton)).style!;
+    final googleStyle = tester
+        .widget<TextButton>(find.byType(TextButton))
+        .style!;
     expect(googleStyle.textStyle!.resolve({})!.fontSize, 14);
     expect(googleStyle.textStyle!.resolve({})!.height, 20 / 14);
     expect(googleStyle.textStyle!.resolve({})!.fontWeight, FontWeight.w500);
@@ -1150,12 +1247,11 @@ void main() {
   });
 
   testWidgets('documented provider default radii are rendered', (tester) async {
-    for (final entry
-        in const {
-          Social.kakao: 12.0,
-          Social.apple: 15.0,
-          Social.vk: 8.0,
-        }.entries) {
+    for (final entry in const {
+      Social.kakao: 12.0,
+      Social.apple: 15.0,
+      Social.vk: 8.0,
+    }.entries) {
       await _pump(
         tester,
         SocialButton(logo: _appLogo, social: entry.key, onPressed: _noop),
@@ -1191,30 +1287,28 @@ void main() {
 
 void _noop() {}
 
+/// The app asset behind the decode-size wrapper.
+AssetImage _appAsset(Image image) =>
+    (image.image as ResizeImage).imageProvider as AssetImage;
+
 Color _feedbackColor(
   WidgetTester tester,
   ButtonStyle style,
   Set<WidgetState> states,
 ) {
-  final layer =
-      style.backgroundBuilder!(
-            tester.element(find.byType(TextButton)),
-            states,
-            const SizedBox(),
-          )
-          as TweenAnimationBuilder<Color?>;
+  final layer = style.backgroundBuilder!(
+    tester.element(find.byType(TextButton)),
+    states,
+    const SizedBox(),
+  ) as TweenAnimationBuilder<Color?>;
   return layer.tween.end!;
 }
 
-ButtonStyle _style(WidgetTester tester, Key key) =>
-    tester
-        .widget<TextButton>(
-          find.descendant(
-            of: find.byKey(key),
-            matching: find.byType(TextButton),
-          ),
-        )
-        .style!;
+ButtonStyle _style(WidgetTester tester, Key key) => tester
+    .widget<TextButton>(
+      find.descendant(of: find.byKey(key), matching: find.byType(TextButton)),
+    )
+    .style!;
 
 Rect _labelRect(WidgetTester tester, Social social) => tester.getRect(
   find.text(socialLoginProviderData(social).labelFor(const Locale('en'))),

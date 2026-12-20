@@ -1,0 +1,66 @@
+name: Flutter canary
+
+on:
+  schedule:
+    - cron: '0 0 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  core:
+    name: core (${{ matrix.channel }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        channel: [stable, beta]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: ${{ matrix.channel }}
+          cache: true
+      - run: flutter --version
+      - run: flutter pub get
+      # Beta may deprecate APIs that the pinned lanes still need. Report its
+      # infos without failing, so only real breakage turns the canary red.
+      - run: flutter analyze ${{ matrix.channel == 'beta' && '--no-fatal-infos' || '' }}
+      - run: flutter test
+      - working-directory: example
+        run: flutter pub get
+      - working-directory: example
+        run: flutter analyze ${{ matrix.channel == 'beta' && '--no-fatal-infos' || '' }}
+      - working-directory: example
+        run: flutter test
+      - name: Score the package like pub.dev
+        if: matrix.channel == 'stable'
+        run: |
+          set -euo pipefail
+          sdk=$(dirname "$(dirname "$(command -v flutter)")")
+          dart pub global activate pana
+          FLUTTER_ROOT="$sdk" dart pub global run pana --no-warning --flutter-sdk "$sdk" --exit-code-threshold 0 .
+
+  adapters:
+    name: adapters (stable)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Check each optional SDK and the combined consumer
+        run: |
+          set -euo pipefail
+          for package in packages/*/; do
+            echo "::group::$package"
+            (
+              cd "$package"
+              flutter pub get
+              flutter analyze --no-pub
+              flutter test --no-pub
+            )
+            echo "::endgroup::"
+          done

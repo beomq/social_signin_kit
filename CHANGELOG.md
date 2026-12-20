@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.3.0
+
+- Require Flutter 3.50 and Dart 3.14. The buttons now use the standalone
+  `material_ui` package instead of the deprecated
+  `package:flutter/material.dart`. Apps on Flutter 3.29 to 3.47 keep
+  resolving 0.2.x.
+- Labels follow the app font in apps that still use
+  `package:flutter/material.dart`, and in Cupertino or plain widget apps,
+  instead of falling back to the default Material font.
+- Idle buttons no longer composite a color filter layer for each logo. The
+  logo wash is applied only while hover, focus, or press feedback shows.
+- Asset logos decode at the displayed size instead of the source resolution
+  and keep the previous frame while a new size loads. Tests that read the
+  logo provider now find the `AssetImage` inside a `ResizeImage`.
+- Document every public API member.
+- The public API is unchanged.
+
 ## 0.2.2
 
 - Try sign-in, cancellation, server rejection and retry in the example app

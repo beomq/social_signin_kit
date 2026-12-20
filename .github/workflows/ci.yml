@@ -11,13 +11,39 @@ permissions:
 
 jobs:
   test:
+    # Lane names stay stable across version bumps, so branch protection can
+    # require `test (floor)` and `test (current)` without later edits.
+    name: test (${{ matrix.lane }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        flutter: ['3.29.0', '3.29.2']
+        include:
+          # Declared minimum: pubspec.yaml lower bound and .fvmrc "flutter".
+          - lane: floor
+            flutter: '3.50.0'
+            fvmrc: .flutter
+          # Latest stable at the last bump: .fvmrc flavor "current".
+          - lane: current
+            flutter: '3.50.3'
+            fvmrc: .flavors.current
     steps:
       - uses: actions/checkout@v4
+      - name: Check the pinned Flutter version matches .fvmrc and pubspec.yaml
+        run: |
+          set -euo pipefail
+          pinned=$(jq -r '${{ matrix.fvmrc }}' .fvmrc)
+          if [ "$pinned" != '${{ matrix.flutter }}' ]; then
+            echo "::error file=.fvmrc::${{ matrix.fvmrc }} is $pinned, CI ${{ matrix.lane }} uses ${{ matrix.flutter }}"
+            exit 1
+          fi
+          if [ '${{ matrix.lane }}' = floor ]; then
+            floor=$(sed -nE "s/^  flutter: *['\"]?>=([0-9.]+).*/\1/p" pubspec.yaml)
+            if [ "$floor" != '${{ matrix.flutter }}' ]; then
+              echo "::error file=pubspec.yaml::Flutter lower bound is $floor, CI floor uses ${{ matrix.flutter }}"
+              exit 1
+            fi
+          fi
       - name: Test web selector exports
         run: node --test landing/test/*.test.mjs
       - uses: subosito/flutter-action@v2
@@ -35,33 +61,69 @@ jobs:
         run: flutter test
       - working-directory: example
         run: flutter build web --release
+      # The formatter output can change between Dart releases. Check it with
+      # the same SDK that `fvm dart format` uses locally.
+      - name: Check formatting
+        if: matrix.lane == 'floor'
+        run: dart format --output=none --set-exit-if-changed lib test example/lib example/test
       - run: dart pub publish --dry-run
+      - name: Score the package like pub.dev
+        if: matrix.lane == 'current'
+        run: |
+          set -euo pipefail
+          sdk=$(dirname "$(dirname "$(command -v flutter)")")
+          dart pub global activate pana
+          FLUTTER_ROOT="$sdk" dart pub global run pana --no-warning --flutter-sdk "$sdk" --exit-code-threshold 0 .
+
+  adapter-plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: plan
+        name: Read each module's Flutter floor and the current pin
+        run: |
+          set -euo pipefail
+          current=$(jq -r .flavors.current .fvmrc)
+          rows=()
+          for pubspec in packages/*/pubspec.yaml; do
+            package=$(basename "$(dirname "$pubspec")")
+            floor=$(sed -nE "s/^  flutter: *['\"]?>=([0-9.]+).*/\1/p" "$pubspec")
+            if [ -z "$floor" ]; then
+              echo "::error file=$pubspec::missing environment.flutter lower bound"
+              exit 1
+            fi
+            rows+=("{\"package\":\"$package\",\"lane\":\"floor\",\"flutter\":\"$floor\"}")
+            rows+=("{\"package\":\"$package\",\"lane\":\"current\",\"flutter\":\"$current\"}")
+          done
+          (IFS=,; echo "matrix={\"include\":[${rows[*]}]}") >> "$GITHUB_OUTPUT"
 
   adapters:
+    name: adapters (${{ matrix.package }}, ${{ matrix.lane }})
+    needs: adapter-plan
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.adapter-plan.outputs.matrix) }}
+    defaults:
+      run:
+        working-directory: packages/${{ matrix.package }}
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.47.9'
+          flutter-version: ${{ matrix.flutter }}
           cache: true
-      - name: Check each optional SDK and the combined consumer
-        run: |
-          set -euo pipefail
-          for package in packages/social_signin_kit_* packages/integration_example; do
-            echo "::group::$package"
-            (
-              cd "$package"
-              flutter pub get
-              dart format --output=none --set-exit-if-changed lib test
-              flutter analyze --no-pub
-              flutter test --no-pub
-            )
-            echo "::endgroup::"
-          done
-      - name: Verify Firebase popup routing on web
-        working-directory: packages/social_signin_kit_firebase
-        run: flutter test --no-pub --platform chrome
-      - name: Verify Supabase OAuth launch and session events on web
-        working-directory: packages/social_signin_kit_supabase
+      - run: flutter pub get
+      - name: Check formatting
+        if: matrix.lane == 'current'
+        run: dart format --output=none --set-exit-if-changed lib test
+      - run: flutter analyze --no-pub
+      - run: flutter test --no-pub
+      - name: Verify web routing in Chrome
+        if: >-
+          matrix.lane == 'current' &&
+          (matrix.package == 'social_signin_kit_firebase' ||
+          matrix.package == 'social_signin_kit_supabase')
         run: flutter test --no-pub --platform chrome

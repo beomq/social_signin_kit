@@ -1,5 +1,23 @@
 # 이전 API에서 마이그레이션
 
+## 0.2.x에서 0.3.0으로
+
+0.3.0은 Flutter 3.50과 Dart 3.14 이상이 필요합니다. Flutter 3.50에서
+`package:flutter/material.dart`가 deprecated되어 버튼을 독립 패키지
+`material_ui`로 만듭니다. 공개 API는 바뀌지 않았습니다.
+
+- Flutter 3.29~3.47 앱은 그대로 둡니다. pub이 0.2.x를 계속 선택합니다.
+- Flutter 3.50 이상 앱은 제약을 `social_signin_kit: ^0.3.0`으로 바꾼 뒤
+  `flutter pub get`을 실행합니다.
+- 앱이 아직 `package:flutter/material.dart`를 써도 버튼은 동작하고 라벨은
+  앱 폰트를 따릅니다. 앱도 옮기려면
+  `dart fix --apply --code=migrate_design_widgets`를 실행합니다.
+- 테스트에서 `SocialButton` 로고의 `Image.image`를 `AssetImage`로 캐스트했다면
+  이제 표시 크기 디코드를 위한 `ResizeImage`에 감싸져 있습니다.
+  `(image.image as ResizeImage).imageProvider as AssetImage`로 꺼냅니다.
+
+## 0.1.0의 `SocialLoginButton`에서
+
 초기 `0.1.0` API의 `SocialLoginButton`을 새 편의 API로 바꾸는 방법입니다.
 기존 이름은 현재 호환 API로 export되므로 바로 깨지지는 않습니다. 새 목록,
 문자열 로고 경로, 크기와 `pill` 모양을 사용하려면 아래처럼 옮기세요.
@@ -178,6 +196,6 @@ SocialButton(
 - `Image.asset` 위젯 대신 앱에서 선언한 필수 문자열 경로를 전달합니다.
 - 반복된 세로와 가로 레이아웃을 목록 API로 바꿀지 결정합니다.
 - 비활성, locale, 접근성 이름, 콜백을 실제 화면에서 확인합니다.
-- 앱의 관련 테스트와 `fvm flutter analyze`를 실행합니다.
+- 앱의 관련 테스트와 `flutter analyze`를 실행합니다.
 
 문제가 생기면 [문제 해결](TROUBLESHOOTING.md)을 확인하세요.

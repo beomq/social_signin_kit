@@ -1,6 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:social_signin_kit/social_signin_kit.dart';
 
 import 'demo_logo.dart';
@@ -9,11 +8,10 @@ import 'sign_in_demo.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  final fontLoader =
-      FontLoader('NotoSansKR')
-        ..addFont(rootBundle.load('assets/fonts/NotoSansKR-Regular.otf'))
-        ..addFont(rootBundle.load('assets/fonts/NotoSansKR-Medium.otf'))
-        ..addFont(rootBundle.load('assets/fonts/NotoSansKR-Bold.otf'));
+  final fontLoader = FontLoader('NotoSansKR')
+    ..addFont(rootBundle.load('assets/fonts/NotoSansKR-Regular.otf'))
+    ..addFont(rootBundle.load('assets/fonts/NotoSansKR-Medium.otf'))
+    ..addFont(rootBundle.load('assets/fonts/NotoSansKR-Bold.otf'));
   await fontLoader.load();
   runApp(const SocialLoginExampleApp());
 }
@@ -46,14 +44,9 @@ class _SocialLoginExampleAppState extends State<SocialLoginExampleApp> {
       theme: buildGalleryTheme(),
       locale: _locale,
       supportedLocales: const [Locale('ko'), Locale('en')],
-      localizationsDelegates: const [
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
-      builder:
-          (context, child) =>
-              DefaultAssetBundle(bundle: _demoAssets, child: child!),
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      builder: (context, child) =>
+          DefaultAssetBundle(bundle: _demoAssets, child: child!),
       home: Scaffold(
         body: SafeArea(
           child: CustomScrollView(
@@ -96,10 +89,9 @@ class _SocialLoginExampleAppState extends State<SocialLoginExampleApp> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 GalleryTag(
-                  label:
-                      _isKorean
-                          ? '35개 프로바이더 · 코드 전용 프리셋'
-                          : '35 providers · Code-only presets',
+                  label: _isKorean
+                      ? '35개 프로바이더 · 코드 전용 프리셋'
+                      : '35 providers · Code-only presets',
                   foreground: GalleryColors.accent,
                   background: GalleryColors.surface,
                 ),
@@ -110,8 +102,8 @@ class _SocialLoginExampleAppState extends State<SocialLoginExampleApp> {
                       : 'Compare every sign-in\nbutton in one place',
                   style:
                       MediaQuery.sizeOf(context).width < GalleryLayout.compact
-                          ? GalleryTextStyles.displayCompact
-                          : GalleryTextStyles.display,
+                      ? GalleryTextStyles.displayCompact
+                      : GalleryTextStyles.display,
                 ),
                 const SizedBox(height: GallerySpace.x5),
                 ConstrainedBox(
@@ -161,9 +153,7 @@ class _SocialLoginExampleAppState extends State<SocialLoginExampleApp> {
                     key: const ValueKey('demo-expand'),
                     title: Text(_isKorean ? '모의 로그인' : 'Simulated sign-in'),
                     subtitle: Text(
-                      _isKorean
-                          ? '실제 계정이나 서버 연결 없이 취소, 거절, 세션 발급을 시험합니다.'
-                          : 'Try cancellation, rejection and session creation offline. No account needed.',
+                      _isKorean ? '실제 계정이나 서버 연결 없이 취소, 거절, 세션 발급을 시험합니다.' : 'Try cancellation, rejection and session creation offline. No account needed.',
                     ),
                     childrenPadding: const EdgeInsets.all(GallerySpace.x4),
                     children: const [SignInDemo()],
@@ -175,12 +165,12 @@ class _SocialLoginExampleAppState extends State<SocialLoginExampleApp> {
               const SizedBox(height: GallerySpace.x16),
               GallerySectionHeader(
                 eyebrow: _isKorean ? '전체 카탈로그' : 'Full catalog',
-                title:
-                    _isKorean ? '35개 프로바이더 미리보기' : 'All 35 provider previews',
-                description:
-                    _isKorean
-                        ? '모든 SocialButton에 앱 소유 데모 이미지 경로를 logo로 전달합니다. 패키지는 브랜드 이미지를 포함하지 않습니다.'
-                        : 'Every SocialButton receives the app-owned demo image path via logo. The package includes no brand images.',
+                title: _isKorean
+                    ? '35개 프로바이더 미리보기'
+                    : 'All 35 provider previews',
+                description: _isKorean
+                    ? '모든 SocialButton에 앱 소유 데모 이미지 경로를 logo로 전달합니다. 패키지는 브랜드 이미지를 포함하지 않습니다.'
+                    : 'Every SocialButton receives the app-owned demo image path via logo. The package includes no brand images.',
               ),
               const SizedBox(height: GallerySpace.x6),
               _buildProviderGrid(),
@@ -420,9 +410,7 @@ class _SocialLoginExampleAppState extends State<SocialLoginExampleApp> {
         ),
         const SizedBox(height: GallerySpace.x5),
         Text(
-          _isKorean
-              ? '앱이 제공한 중립 데모 이미지입니다. 실제 서비스에서는 앱 소유 로고를 전달하세요.'
-              : 'This neutral demo image is supplied by the app. Supply your own logo in a real application.',
+          _isKorean ? '앱이 제공한 중립 데모 이미지입니다. 실제 서비스에서는 앱 소유 로고를 전달하세요.' : 'This neutral demo image is supplied by the app. Supply your own logo in a real application.',
           style: GalleryTextStyles.body.copyWith(
             color: GalleryColors.onDarkMuted,
           ),
@@ -437,9 +425,7 @@ class _SocialLoginExampleAppState extends State<SocialLoginExampleApp> {
         if (_shape == SocialButtonShape.circle) ...[
           const SizedBox(height: GallerySpace.x4),
           Text(
-            _isKorean
-                ? '공통 원형 미리보기이며 제공자별 허용 형태가 아닙니다.'
-                : 'This is a common circular preview, not a provider-approved shape.',
+            _isKorean ? '공통 원형 미리보기이며 제공자별 허용 형태가 아닙니다.' : 'This is a common circular preview, not a provider-approved shape.',
             style: GalleryTextStyles.small.copyWith(
               color: GalleryColors.onDark,
             ),
@@ -472,8 +458,9 @@ class _SocialLoginExampleAppState extends State<SocialLoginExampleApp> {
               social: _selectedProvider,
               logo: demoLogoAsset,
               isLoading: _loading,
-              onPressed:
-                  _disabled ? null : () => _recordActivation(_selectedProvider),
+              onPressed: _disabled
+                  ? null
+                  : () => _recordActivation(_selectedProvider),
               shape: _shape,
               appearance: _appearance,
               locale: _locale,
@@ -514,8 +501,8 @@ class _SocialLoginExampleAppState extends State<SocialLoginExampleApp> {
                             Text(
                               _activationCount == 0
                                   ? (_isKorean
-                                      ? '아직 콜백이 호출되지 않았습니다'
-                                      : 'No callback invoked yet')
+                                        ? '아직 콜백이 호출되지 않았습니다'
+                                        : 'No callback invoked yet')
                                   : (_isKorean ? '콜백 호출' : 'Callback invoked'),
                               style: GalleryTextStyles.small.copyWith(
                                 color: GalleryColors.onDarkMuted,
@@ -559,10 +546,9 @@ class _SocialLoginExampleAppState extends State<SocialLoginExampleApp> {
 
   Widget _buildListSpecimens() {
     final samples = [Social.google, Social.github, Social.notion];
-    final commonSettings =
-        _isKorean
-            ? '공통 모양 · 크기 48 · 언어 · 간격 8을 목록에서 상속합니다.'
-            : 'Each list inherits common shape, size 48, locale, and spacing 8.';
+    final commonSettings = _isKorean
+        ? '공통 모양 · 크기 48 · 언어 · 간격 8을 목록에서 상속합니다.'
+        : 'Each list inherits common shape, size 48, locale, and spacing 8.';
 
     List<SocialButton> buttons(String direction) => samples
         .map(
@@ -607,12 +593,12 @@ class _SocialLoginExampleAppState extends State<SocialLoginExampleApp> {
       children: [
         GallerySectionHeader(
           eyebrow: _isKorean ? '편의 API' : 'Convenience API',
-          title:
-              _isKorean ? '실제 목록 위젯과 필 모양' : 'Real list widgets and pill shape',
-          description:
-              _isKorean
-                  ? '목록의 모든 버튼에도 앱이 제공한 동일한 중립 데모 이미지를 logo로 전달합니다.'
-                  : 'Every list button also receives the same app-supplied neutral demo image via logo.',
+          title: _isKorean
+              ? '실제 목록 위젯과 필 모양'
+              : 'Real list widgets and pill shape',
+          description: _isKorean
+              ? '목록의 모든 버튼에도 앱이 제공한 동일한 중립 데모 이미지를 logo로 전달합니다.'
+              : 'Every list button also receives the same app-supplied neutral demo image via logo.',
         ),
         const SizedBox(height: GallerySpace.x6),
         LayoutBuilder(
@@ -644,12 +630,11 @@ class _SocialLoginExampleAppState extends State<SocialLoginExampleApp> {
   Widget _buildProviderGrid() {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final columns =
-            constraints.maxWidth >= GalleryLayout.threeColumns
-                ? 3
-                : constraints.maxWidth >= GalleryLayout.compact
-                ? 2
-                : 1;
+        final columns = constraints.maxWidth >= GalleryLayout.threeColumns
+            ? 3
+            : constraints.maxWidth >= GalleryLayout.compact
+            ? 2
+            : 1;
         final width =
             (constraints.maxWidth - GallerySpace.x5 * (columns - 1)) / columns;
 
@@ -671,10 +656,9 @@ class _SocialLoginExampleAppState extends State<SocialLoginExampleApp> {
                     guidanceLabel: _guidanceLabel,
                     paletteLabel: _paletteLabel,
                     purposeLabel: _purposeLabel,
-                    sourceLabel:
-                        _isKorean
-                            ? '프리셋 참고자료 · 데모 이미지 출처 아님'
-                            : 'Preset references · not demo image sources',
+                    sourceLabel: _isKorean
+                        ? '프리셋 참고자료 · 데모 이미지 출처 아님'
+                        : 'Preset references · not demo image sources',
                   ),
                 ),
               )

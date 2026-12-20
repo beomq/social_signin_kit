@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:social_signin_kit/social_signin_kit.dart';
 import 'package:social_signin_kit_example/demo_logo.dart';
 import 'package:social_signin_kit_example/main.dart';
@@ -75,8 +75,9 @@ void main() {
       stale();
       await tester.pump();
       expect(button(tester, 'google').isLoading, isTrue);
-      final complete =
-          tester.widget<FilledButton>(control('success')).onPressed!;
+      final complete = tester
+          .widget<FilledButton>(control('success'))
+          .onPressed!;
       complete();
       complete();
       await tester.pumpAndSettle();

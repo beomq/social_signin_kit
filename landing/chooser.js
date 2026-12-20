@@ -1115,9 +1115,9 @@ function buildManifest(dartCode) {
     package: {
       name: "social_signin_kit",
       publication: "pub.dev",
-      version: "^0.2.2",
+      version: "^0.3.0",
       dependencyInstruction:
-        "Add social_signin_kit: ^0.2.2 from pub.dev, or reuse the app's existing compatible dependency. Use a Git dependency pinned to a verified commit or a local checkout path only for package development.",
+        "Add social_signin_kit: ^0.3.0 from pub.dev (Flutter 3.50+; use ^0.2.2 on Flutter 3.29 to 3.47), or reuse the app's existing compatible dependency. Use a Git dependency pinned to a verified commit or a local checkout path only for package development.",
     },
     layout: {
       direction: state.direction,
@@ -1201,7 +1201,7 @@ ${download}
   return `Integrate the selected social login design into the current Flutter app.
 
 Package:
-- Add social_signin_kit: ^0.2.2 from pub.dev under dependencies, or reuse the app's existing compatible dependency.
+- Add social_signin_kit: ^0.3.0 from pub.dev under dependencies (Flutter 3.50+; use ^0.2.2 on Flutter 3.29 to 3.47), or reuse the app's existing compatible dependency.
 - Use a Git dependency pinned to a verified commit, or a local checkout path, only for package development.
 - Do not modify the package repository.
 
@@ -1247,7 +1247,7 @@ Integration rules:
 - Never put credentials in the handoff. Verify cancellation, rejection and the resulting session before changing navigation.
 - Keep loading, duplicate-request prevention, errors, tokens, and navigation in the app.
 - Add or update focused tests for provider order, layout, shape, asset paths, disabled state, and callback wiring.
-- Run the app's focused tests, fvm flutter analyze, and its affected build or real entry point.
+- Run the app's focused tests, flutter analyze (fvm flutter analyze when the app pins Flutter with FVM), and its affected build or real entry point.
 - Report changed files, exact asset sources and hashes, conversion commands, verification results, and authentication behavior actually exercised.
 - Do not claim provider login works unless the real authentication flow was exercised.`;
 }

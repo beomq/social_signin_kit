@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:social_signin_kit/social_signin_kit.dart';
 
 void main() {
@@ -118,22 +118,20 @@ void main() {
       MaterialApp(
         home: Scaffold(
           body: Builder(
-            builder:
-                (context) => MediaQuery(
-                  data: MediaQuery.of(
-                    context,
-                  ).copyWith(textScaler: const TextScaler.linear(2)),
-                  child: const Center(
-                    child: SizedBox(
-                      width: 280,
-                      child: SocialButton.custom(
-                        social: Social.facebook,
-                        logo: Icon(Icons.login),
-                        onPressed: _noop,
-                      ),
-                    ),
+            builder: (context) => MediaQuery(
+              data: MediaQuery.of(context)
+                  .copyWith(textScaler: const TextScaler.linear(2)),
+              child: const Center(
+                child: SizedBox(
+                  width: 280,
+                  child: SocialButton.custom(
+                    social: Social.facebook,
+                    logo: Icon(Icons.login),
+                    onPressed: _noop,
                   ),
                 ),
+              ),
+            ),
           ),
         ),
       ),
@@ -236,8 +234,8 @@ void main() {
                   children: [
                     ValueListenableBuilder<bool>(
                       valueListenable: loading,
-                      builder:
-                          (context, isLoading, child) => SocialButton.custom(
+                      builder: (context, isLoading, child) =>
+                          SocialButton.custom(
                             social: Social.google,
                             logo: const Icon(Icons.login),
                             focusNode: buttonFocus,
@@ -291,68 +289,65 @@ void main() {
   }
 
   for (final moveToOtherField in [false, true]) {
-    testWidgets(
-      'unfocus after loading returns to the previous field '
-      '(host moved focus: $moveToOtherField)',
-      (tester) async {
-        final previous = FocusNode();
-        final button = FocusNode();
-        final other = FocusNode();
-        addTearDown(previous.dispose);
-        addTearDown(button.dispose);
-        addTearDown(other.dispose);
-        var loading = false;
-        late StateSetter update;
-        await tester.pumpWidget(
-          MaterialApp(
-            home: Scaffold(
-              body: StatefulBuilder(
-                builder: (context, setState) {
-                  update = setState;
-                  return Column(
-                    children: [
-                      TextField(focusNode: previous),
-                      SocialButton.custom(
-                        social: Social.google,
-                        logo: const Icon(Icons.login),
-                        focusNode: button,
-                        isLoading: loading,
-                        onPressed: _noop,
-                      ),
-                      TextField(focusNode: other),
-                    ],
-                  );
-                },
-              ),
+    testWidgets('unfocus after loading returns to the previous field '
+        '(host moved focus: $moveToOtherField)', (tester) async {
+      final previous = FocusNode();
+      final button = FocusNode();
+      final other = FocusNode();
+      addTearDown(previous.dispose);
+      addTearDown(button.dispose);
+      addTearDown(other.dispose);
+      var loading = false;
+      late StateSetter update;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: StatefulBuilder(
+              builder: (context, setState) {
+                update = setState;
+                return Column(
+                  children: [
+                    TextField(focusNode: previous),
+                    SocialButton.custom(
+                      social: Social.google,
+                      logo: const Icon(Icons.login),
+                      focusNode: button,
+                      isLoading: loading,
+                      onPressed: _noop,
+                    ),
+                    TextField(focusNode: other),
+                  ],
+                );
+              },
             ),
           ),
-        );
+        ),
+      );
 
-        previous.requestFocus();
+      previous.requestFocus();
+      await tester.pump();
+      button.requestFocus();
+      await tester.pump();
+      update(() => loading = true);
+      await tester.pump();
+      if (moveToOtherField) {
+        other.requestFocus();
         await tester.pump();
-        button.requestFocus();
-        await tester.pump();
-        update(() => loading = true);
-        await tester.pump();
-        if (moveToOtherField) {
-          other.requestFocus();
-          await tester.pump();
-          other.unfocus(disposition: UnfocusDisposition.previouslyFocusedChild);
-          await tester.pump();
-          expect(previous.hasPrimaryFocus, isTrue);
-          other.requestFocus();
-          await tester.pump();
-        }
-        update(() => loading = false);
-        await tester.pumpAndSettle();
-
-        final active = moveToOtherField ? other : button;
-        expect(active.hasPrimaryFocus, isTrue);
-        active.unfocus(disposition: UnfocusDisposition.previouslyFocusedChild);
+        other.unfocus(disposition: UnfocusDisposition.previouslyFocusedChild);
         await tester.pump();
         expect(previous.hasPrimaryFocus, isTrue);
-      },
-    );
+        other.requestFocus();
+        await tester.pump();
+      }
+      update(() => loading = false);
+      await tester.pumpAndSettle();
+
+      final active = moveToOtherField ? other : button;
+      expect(active.hasPrimaryFocus, isTrue);
+      active.unfocus(disposition: UnfocusDisposition.previouslyFocusedChild);
+      await tester.pump();
+      expect(previous.hasPrimaryFocus, isTrue);
+    });
   }
 
   testWidgets('loading honors a host request for the previous field', (

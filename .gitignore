@@ -15,6 +15,7 @@ assets/original/**/*.zip
 assets/original/**/*.pdf
 assets/original/**/*.psd
 assets/original/**/*.ai
+.fvm/
 example/.fvm/
 example/.metadata
 *.log
