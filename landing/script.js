@@ -180,4 +180,4 @@ document
 
 window.addEventListener("hashchange", openProviderFromHash);
 
-window.siteI18n.ready.then(openProviderFromHash);
+openProviderFromHash();

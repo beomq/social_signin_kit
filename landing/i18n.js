@@ -4,6 +4,7 @@
   const initialLocale = new URLSearchParams(window.location.search).get("lang") === "ko" ? "ko" : "en";
   const toggle = document.querySelector("[data-language-toggle]");
   const tables = new Map();
+  const defaults = JSON.parse(document.getElementById("chooser-defaults")?.textContent ?? "{}");
   const requests = new Map();
   let revision = 0;
   let failure;
@@ -11,7 +12,7 @@
 
   function translate(key, locale = api.locale) {
     const table = tables.get(locale);
-    return table ? table[key] ?? key : undefined;
+    return table?.[key] ?? defaults[key] ?? (table ? key : undefined);
   }
 
   function createChooserMessages(locale) {

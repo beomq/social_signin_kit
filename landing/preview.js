@@ -8,6 +8,8 @@
   let latest;
   let revision = 0;
   let timer;
+  let visible = false;
+  let scheduled = false;
 
   function fallback() {
     clearTimeout(timer);
@@ -28,6 +30,7 @@
 
   function start() {
     if (frame || !latest?.items.length) return;
+    observer.disconnect();
     retry.hidden = true;
     frame = document.createElement("iframe");
     frame.src = "preview/index.html";
@@ -73,13 +76,23 @@
   });
 
   retry.addEventListener("click", start);
+  function startIfVisible() {
+    scheduled = false;
+    if (!visible || !retry.hidden) return;
+    const bounds = surface.getBoundingClientRect();
+    if (bounds.height && bounds.width && bounds.bottom > 0 && bounds.top < window.innerHeight) {
+      start();
+    }
+  }
+
   const observer = new IntersectionObserver((entries) => {
-    if (!entries.some(entry => entry.isIntersecting)) return;
-    observer.disconnect();
+    visible = entries.at(-1).isIntersecting;
+    if (!visible || scheduled) return;
+    scheduled = true;
     if ("requestIdleCallback" in window) {
-      window.requestIdleCallback(start, { timeout: 1500 });
+      window.requestIdleCallback(startIfVisible, { timeout: 1500 });
     } else {
-      requestAnimationFrame(() => requestAnimationFrame(start));
+      requestAnimationFrame(() => requestAnimationFrame(startIfVisible));
     }
   });
 
@@ -90,6 +103,7 @@
       ? "HTML 미리보기 사용 중 · Flutter 다시 불러오기"
       : "Showing HTML preview · Retry Flutter";
     if (!selection.items.length) {
+      visible = false;
       observer.disconnect();
       if (!ready) fallback();
       else clearTimeout(timer);

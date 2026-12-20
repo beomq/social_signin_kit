@@ -18,11 +18,13 @@ function host() {
     addEventListener(name, fn) { events[name] = fn; },
   };
   const surface = {
+    getBoundingClientRect: () => ({ width: 340, height: 180, top: 20, bottom: 200 }),
     classList: { add: key => classes.add(key), remove: key => classes.delete(key) },
     prepend(node) { frame = node; },
     querySelectorAll() { return controls; },
   };
   const window = {
+    innerHeight: 800,
     addEventListener(name, fn) { events[name] = fn; },
     requestIdleCallback(start) { events.start = start; },
   };
@@ -85,6 +87,19 @@ test("only a visible preview can load, and only its latest same-origin layout re
   assert.equal(page.live, true);
   page.select();
   assert.equal(page.live, false);
+});
+
+test("leaving the viewport before idle cancels loading until visible again", () => {
+  const page = host();
+  page.select("apple");
+  page.events.visibility([{ isIntersecting: true }]);
+  const first = page.events.start;
+  page.events.visibility([{ isIntersecting: true }, { isIntersecting: false }]);
+  first();
+  assert.equal(page.child, undefined);
+  page.events.visibility([{ isIntersecting: true }]);
+  page.events.start();
+  assert.ok(page.child);
 });
 
 test("a stalled engine keeps HTML usable and retry sends the current selection", () => {

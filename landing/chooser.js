@@ -64,6 +64,7 @@ const dragSession = {
   providerId: null,
   startIds: [],
   start: null,
+  last: null,
   control: null,
 };
 
@@ -602,6 +603,7 @@ function finishPreviewDrag({ cancelled = false } = {}) {
   dragSession.providerId = null;
   dragSession.startIds = [];
   dragSession.start = null;
+  dragSession.last = null;
   dragSession.control = null;
   elements.preview.classList.remove("is-reordering");
   elements.preview
@@ -675,7 +677,13 @@ function trackPreviewPointer(event) {
       state.selectedIds.length,
     );
   }
-  movePreviewItem(id, visualInsertionIndex(event.clientX, event.clientY, id), false);
+  // A Flutter frame can replace the HTML layout between a move and the
+  // release. Never re-hit-test a stationary pointer against a different row.
+  const last = dragSession.last;
+  if (!last || event.clientX !== last.x || event.clientY !== last.y) {
+    dragSession.last = { x: event.clientX, y: event.clientY };
+    movePreviewItem(id, visualInsertionIndex(event.clientX, event.clientY, id), false);
+  }
   if (event.type === "pointerup") finishPreviewDrag();
 }
 
@@ -1679,8 +1687,4 @@ async function loadCatalog() {
   }
 }
 
-window.siteI18n.ready.then(() => {
-  locale = window.siteI18n.locale;
-  text = window.siteI18n.chooserMessages;
-  loadCatalog();
-});
+loadCatalog();

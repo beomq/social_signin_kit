@@ -24,10 +24,12 @@ const messages = {
   shapeUnverified: () => "",
   appearanceName: (appearance) => appearance,
   appearanceFallback: () => "",
+  dragStarted: (name, position) => `Moving ${name} from ${position}`,
+  dragDropped: (name, position) => `Dropped ${name} at ${position}`,
 };
 const context = {
   URL,
-  window: { siteI18n: { locale: "en", chooserMessages: messages, ready: Promise.resolve() }, addEventListener() {} },
+  window: { siteI18n: { locale: "en", chooserMessages: messages }, addEventListener() {} },
   document: {
     baseURI: "https://example.test/landing/",
     querySelector: () => control,
@@ -48,24 +50,27 @@ const generate = runInNewContext(integration + "\n" + chooser + `
   }
 `, context);
 
-test("tapping the only item on the last row keeps its order in exported Dart", () => {
+test("a tap or a stationary release after a layout change preserves the intended order", () => {
   const classes = { add() {}, remove() {} };
   const button = {
     ...control,
     focus() {}, setPointerCapture() {}, hasPointerCapture: () => false,
     closest: () => ({ classList: classes }),
   };
+  let shifted = false;
   const preview = {
     ...control,
     classList: classes,
     querySelectorAll: () => [],
     querySelector(selector) {
       const left = selector.includes("google") ? 0 : 160;
-      return { getBoundingClientRect: () => ({ left, top: 0, bottom: 48, width: 150 }) };
+      return { getBoundingClientRect: () => ({
+        left, top: shifted ? 80 : 0, bottom: shifted ? 128 : 48, width: 150,
+      }) };
     },
   };
   const tap = runInNewContext(chooser + `
-    (catalog, button, offset) => {
+    (catalog, button, offset, changeLayout) => {
       state.byId = new Map(catalog.map(p => [p.id, p]));
       state.selectedIds = ["google", "apple", "kakao"];
       state.direction = "horizontal";
@@ -74,7 +79,12 @@ test("tapping the only item on the last row keeps its order in exported Dart", (
         preventDefault() {},
       };
       beginPreviewDrag(input, "kakao", button);
-      trackPreviewPointer({ ...input, type: "pointerup", clientX: input.clientX + offset });
+      const position = { ...input, clientX: input.clientX + offset };
+      if (changeLayout) {
+        trackPreviewPointer({ ...position, type: "pointermove" });
+        changeLayout();
+      }
+      trackPreviewPointer({ ...position, type: "pointerup" });
       return { dart: buildDart(), dragging: isPreviewDragging() };
     }
   `, {
@@ -87,6 +97,9 @@ test("tapping the only item on the last row keeps its order in exported Dart", (
     assert.equal(dragging, false);
     assert.match(dart, /Social\.google[\s\S]*Social\.apple[\s\S]*Social\.kakao/);
   }
+  const release = tap(catalog, button, 12, () => { shifted = true; });
+  assert.equal(release.dragging, false);
+  assert.match(release.dart, /Social\.google[\s\S]*Social\.apple[\s\S]*Social\.kakao/);
 });
 
 test("each archive export includes the hash of its selected PNG member", () => {
