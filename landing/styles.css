@@ -2314,9 +2314,9 @@ body[data-page="providers"] .section-header h2 {
 .chooser-preview {
   position: relative;
   display: grid;
-  align-content: safe center;
+  align-content: start;
   gap: var(--space-3);
-  min-block-size: 14rem;
+  block-size: clamp(14rem, 36svb, 18rem);
   min-inline-size: 0;
   padding: var(--space-6);
   border-radius: var(--radius-button);
@@ -2483,8 +2483,8 @@ body[data-page="providers"] .section-header h2 {
 }
 
 #preview-panel .chooser-preview {
-  max-block-size: min(36dvb, 25rem);
   overflow: auto;
+  scrollbar-gutter: stable;
 }
 
 .export-actions button:disabled {
@@ -2727,8 +2727,7 @@ body[data-page="providers"] .section-header h2 {
   }
 
   #preview-panel .chooser-preview {
-    min-block-size: 0;
-    max-block-size: 24dvb;
+    block-size: min(24svb, 16rem);
     padding: var(--space-2);
   }
 
@@ -2754,6 +2753,11 @@ body[data-page="providers"] .section-header h2 {
 }
 
 @media (max-width: 47.999rem) {
+  /* Keep the picker still when a mixed-appearance notice wraps. */
+  .capability-summary {
+    min-block-size: 2lh;
+  }
+
   .site-header__inner,
   .site-footer__inner {
     align-items: flex-start;

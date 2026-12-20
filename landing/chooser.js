@@ -535,7 +535,8 @@ function visualInsertionIndex(clientX, clientY, draggedId) {
       );
       return item ? { id, index, rect: item.getBoundingClientRect() } : null;
     })
-    .filter(Boolean);
+    // Newly appended controls have no hit area until Flutter measures them.
+    .filter((entry) => entry && entry.rect.width > 0);
   if (entries.length === 0) return 0;
 
   if (state.direction === "vertical") {
@@ -677,8 +678,8 @@ function trackPreviewPointer(event) {
       state.selectedIds.length,
     );
   }
-  // A Flutter frame can replace the HTML layout between a move and the
-  // release. Never re-hit-test a stationary pointer against a different row.
+  // A new layout can arrive between a move and the release. Never
+  // re-hit-test a stationary pointer against a different row.
   const last = dragSession.last;
   if (!last || event.clientX !== last.x || event.clientY !== last.y) {
     dragSession.last = { x: event.clientX, y: event.clientY };
@@ -713,21 +714,45 @@ function updateFlutterPreview() {
 }
 
 function renderPreview() {
-  const fragment = document.createDocumentFragment();
   elements.preview.closest(".chooser-preview").classList.toggle(
     "chooser-preview--horizontal", state.direction === "horizontal",
   );
-  const shape = effectiveShape();
+  if (!state.selectedIds.length) {
+    const empty = document.createElement("p");
+    empty.className = "chooser-preview__empty";
+    empty.textContent = text.noSelection;
+    elements.preview.replaceChildren(empty);
+    updateFlutterPreview();
+    return;
+  }
 
-  state.selectedIds.forEach((id, index) => {
+  // Checkbox changes only remove items or append to the end. Reordering
+  // already moves the nodes in syncPreviewDomOrder, preserving capture.
+  elements.preview.querySelector(".chooser-preview__empty")?.remove();
+  const existing = new Map();
+  for (const item of elements.preview.querySelectorAll("[data-preview-id]")) {
+    const id = item.dataset.previewId;
+    if (state.selectedIds.includes(id)) existing.set(id, item);
+    else item.remove();
+  }
+  const shape = effectiveShape();
+  for (const id of state.selectedIds) {
     const provider = state.byId.get(id);
     const visual = providerVisual(provider);
-    const item = document.createElement("div");
+    let item = existing.get(id);
+    if (!item) {
+      item = document.createElement("div");
+      item.dataset.previewId = id;
+      item.setAttribute("role", "listitem");
+      elements.preview.append(item);
+    } else if (
+      item.lang === locale && item.classList.contains(`preview-item--${shape}`) &&
+      item.firstElementChild.dataset.effectiveAppearance === visual.appearance
+    ) {
+      continue;
+    }
+    item.lang = locale;
     item.className = `preview-item preview-item--${shape}`;
-    item.dataset.previewId = id;
-    item.setAttribute("role", "listitem");
-    item.setAttribute("aria-posinset", String(index + 1));
-    item.setAttribute("aria-setsize", String(state.selectedIds.length));
 
     const button = document.createElement("button");
     button.type = "button";
@@ -737,14 +762,6 @@ function renderPreview() {
     button.style.setProperty(
       "--provider-border",
       visual.border ?? (id === "apple" ? "transparent" : visual.foreground),
-    );
-    button.setAttribute(
-      "aria-label",
-      text.reorderButton(
-        providerLabel(provider),
-        index + 1,
-        state.selectedIds.length,
-      ),
     );
     button.dataset.effectiveAppearance = visual.appearance;
 
@@ -764,18 +781,10 @@ function renderPreview() {
     }
 
     wirePreviewReorderButton(button, provider);
-    item.append(button);
-    fragment.append(item);
-  });
-
-  if (state.selectedIds.length === 0) {
-    const empty = document.createElement("p");
-    empty.className = "chooser-preview__empty";
-    empty.textContent = text.noSelection;
-    fragment.append(empty);
+    item.replaceChildren(button);
   }
 
-  elements.preview.replaceChildren(fragment);
+  syncPreviewOrderMetadata();
   updateFlutterPreview();
 }
 

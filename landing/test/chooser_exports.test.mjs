@@ -102,6 +102,32 @@ test("a tap or a stationary release after a layout change preserves the intended
   assert.match(release.dart, /Social\.google[\s\S]*Social\.apple[\s\S]*Social\.kakao/);
 });
 
+test("a pending control without a hit area is not a drop target", () => {
+  const preview = {
+    ...control,
+    querySelector(selector) {
+      const width = selector.includes("naver") ? 0 : 150;
+      return { getBoundingClientRect: () => ({
+        left: 0, top: 0, bottom: 48, width, height: 48,
+      }) };
+    },
+  };
+  const dropBelowApple = runInNewContext(chooser + `
+    (direction) => {
+      state.selectedIds = ["google", "apple", "naver"];
+      state.direction = direction;
+      return visualInsertionIndex(80, 60, "google");
+    }
+  `, {
+    ...context,
+    CSS: { escape: id => id },
+    document: { ...context.document, querySelector: () => preview },
+  });
+  for (const direction of ["vertical", "horizontal"]) {
+    assert.equal(dropBelowApple(direction), 1);
+  }
+});
+
 test("each archive export includes the hash of its selected PNG member", () => {
   const ids = catalog.map(provider => provider.id);
   for (const appearance of ["providerDefault", "light", "dark"]) {

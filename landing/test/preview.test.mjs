@@ -53,6 +53,7 @@ function host() {
     events, retry, sent,
     get child() { return frame?.contentWindow; },
     get live() { return classes.has("is-flutter"); },
+    get height() { return frame?.style.height; },
     timeout() { timer(); },
     select(...ids) {
       controls = ids.map(id => ({ dataset: { previewId: id }, style: { setProperty() {} } }));
@@ -87,6 +88,39 @@ test("only a visible preview can load, and only its latest same-origin layout re
   assert.equal(page.live, true);
   page.select();
   assert.equal(page.live, false);
+});
+
+test("adding providers keeps the last Flutter frame until the latest layout arrives", () => {
+  const page = host();
+  page.select("google");
+  page.events.visibility([{ isIntersecting: true }]);
+  page.events.start();
+  page.receive({ type: "preview:ready" });
+  const layout = (request, count) => page.receive({
+    type: "preview:layout",
+    revision: page.sent[request].message.revision,
+    bounds: Array.from({ length: count }, (_, i) => [0, i * 60, 240, 48]),
+  });
+  layout(0, 1);
+  const child = page.child;
+
+  page.select("google", "apple");
+  assert.equal(page.live, true);
+  page.select("google", "apple", "naver");
+  layout(1, 2);
+  assert.equal(page.live, true);
+  assert.equal(page.height, "48px");
+  layout(2, 3);
+  assert.equal(page.child, child);
+  assert.equal(page.height, "168px");
+
+  page.select("google", "naver");
+  page.timeout();
+  assert.equal(page.live, false);
+  assert.equal(page.retry.hidden, false);
+  page.events.click();
+  page.receive({ type: "preview:ready" });
+  assert.deepEqual(page.sent.at(-1).message.items.map(item => item.id), ["google", "naver"]);
 });
 
 test("leaving the viewport before idle cancels loading until visible again", () => {
