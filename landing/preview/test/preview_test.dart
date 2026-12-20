@@ -54,6 +54,44 @@ void main() {
     ],
   );
 
+  testWidgets('borderless Apple presets contrast with the preview surface', (
+    tester,
+  ) async {
+    for (final appearance in SocialButtonAppearance.values) {
+      await render(
+        tester,
+        Preview(
+          revision: 1,
+          locale: const Locale('ko'),
+          horizontal: false,
+          shape: SocialButtonShape.circle,
+          appearance: appearance,
+          items: [PreviewItem(Social.apple, appearance, 1, logo)],
+        ),
+      );
+      final surface = tester.widget<Material>(
+        find
+            .ancestor(
+              of: find.byType(SocialButtonList),
+              matching: find.byType(Material),
+            )
+            .first,
+      );
+      final button = tester.widget<TextButton>(find.byType(TextButton));
+      final fill = button.style!.backgroundColor!.resolve({})!;
+      expect(
+        fill,
+        appearance == SocialButtonAppearance.light
+            ? Colors.white
+            : Colors.black,
+      );
+      expect(
+        ThemeData.estimateBrightnessForColor(surface.color!),
+        isNot(ThemeData.estimateBrightnessForColor(fill)),
+      );
+    }
+  });
+
   testWidgets('reported hit areas follow wrapped widgets in selection order', (
     tester,
   ) async {

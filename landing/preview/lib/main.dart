@@ -15,7 +15,7 @@ void main() => runApp(
   MaterialApp(
     debugShowCheckedModeBanner: false,
     theme: ThemeData(fontFamily: 'PreviewLabels'),
-    home: const Material(color: Color(0xfffffdf7), child: _Host()),
+    home: const _Host(),
   ),
 );
 

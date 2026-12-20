@@ -26,6 +26,11 @@ class Preview {
   final SocialButtonShape shape;
   final SocialButtonAppearance appearance;
   final List<PreviewItem> items;
+  bool get lightApple => items.any(
+    (item) =>
+        item.provider == Social.apple &&
+        item.appearance == SocialButtonAppearance.light,
+  );
 
   factory Preview.fromJson(Map<String, dynamic> data) {
     final items = <PreviewItem>[];
@@ -102,15 +107,21 @@ class ButtonPreview extends StatelessWidget {
           }
           onLayout(bounds);
         });
-        return SingleChildScrollView(
-          physics: const NeverScrollableScrollPhysics(),
-          child: Center(
-            child: list(
-              items: items,
-              shape: preview.shape,
-              appearance: preview.appearance,
-              locale: preview.locale,
-              spacing: preview.horizontal ? 8 : 12,
+        return Material(
+          animationDuration: Duration.zero,
+          color: preview.lightApple
+              ? const Color(0xff343833)
+              : const Color(0xfffffdf7),
+          child: SingleChildScrollView(
+            physics: const NeverScrollableScrollPhysics(),
+            child: Center(
+              child: list(
+                items: items,
+                shape: preview.shape,
+                appearance: preview.appearance,
+                locale: preview.locale,
+                spacing: preview.horizontal ? 8 : 12,
+              ),
             ),
           ),
         );

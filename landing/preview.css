@@ -4,6 +4,13 @@
   min-inline-size: 0;
 }
 
+/* The white Apple preset has no outline. Contrast belongs to the canvas,
+   not to the button, in both the HTML and Flutter views. */
+.chooser-preview:has([data-preview-id="apple"] [data-effective-appearance="light"]) {
+  background-color: #343833;
+  background-image: none;
+}
+
 [data-live-preview] {
   display: grid;
   gap: var(--space-3);

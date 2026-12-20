@@ -56,7 +56,7 @@ const state = {
   selectedIds: [],
   direction: "vertical",
   requestedShape: "rounded",
-  requestedAppearance: "light",
+  requestedAppearance: "dark",
 };
 
 const dragSession = {
@@ -728,7 +728,7 @@ function renderPreview() {
     button.style.setProperty("--provider-foreground", visual.foreground);
     button.style.setProperty(
       "--provider-border",
-      visual.border || visual.foreground,
+      visual.border ?? (id === "apple" ? "transparent" : visual.foreground),
     );
     button.setAttribute(
       "aria-label",
