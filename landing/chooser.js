@@ -461,7 +461,7 @@ function syncPreviewOrderMetadata() {
   });
 }
 
-function syncPreviewDomOrder(anchorId) {
+function syncPreviewDomOrder(anchorId, keyboardTarget) {
   // Keep the active element attached: moving the captured node releases
   // pointer capture in the middle of a drag and drops keyboard focus.
   const anchor = elements.preview.querySelector(
@@ -479,10 +479,10 @@ function syncPreviewDomOrder(anchorId) {
     elements.preview.insertBefore(item, before);
   }
   syncPreviewOrderMetadata();
-  updateFlutterPreview();
+  updateFlutterPreview({ reordered: true, keyboardTarget });
 }
 
-function movePreviewItem(id, nextIndex, announce = true) {
+function movePreviewItem(id, nextIndex, keyboardTarget) {
   const currentIndex = state.selectedIds.indexOf(id);
   if (currentIndex < 0) return false;
 
@@ -495,10 +495,10 @@ function movePreviewItem(id, nextIndex, announce = true) {
   }
 
   state.selectedIds = nextIds;
-  syncPreviewDomOrder(id);
+  syncPreviewDomOrder(id, keyboardTarget);
   updateExportState();
   renderIntegrationPlan();
-  if (announce) {
+  if (keyboardTarget) {
     const provider = state.byId.get(id);
     elements.orderStatus.textContent = text.movedTo(
       provider.name,
@@ -522,8 +522,12 @@ function keyboardMovePreviewItem(event, id) {
   const currentIndex = state.selectedIds.indexOf(id);
   const nextIndex = currentIndex + offset;
   if (nextIndex < 0 || nextIndex >= state.selectedIds.length) return;
-  movePreviewItem(id, nextIndex);
-  event.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" });
+  const button = event.currentTarget;
+  movePreviewItem(id, nextIndex, button);
+  // HTML is already laid out; Flutter reveals the button after measuring it.
+  if (!button.closest(".is-flutter")) {
+    button.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }
 }
 
 function visualInsertionIndex(clientX, clientY, draggedId) {
@@ -538,10 +542,12 @@ function visualInsertionIndex(clientX, clientY, draggedId) {
     // Newly appended controls have no hit area until Flutter measures them.
     .filter((entry) => entry && entry.rect.width > 0);
   if (entries.length === 0) return 0;
+  // Filtering an unmeasured item can leave gaps in the logical indices.
+  const afterLast = entries.at(-1).index + 1;
 
   if (state.direction === "vertical") {
     const match = entries.find(({ rect }) => clientY < rect.top + rect.height / 2);
-    return match ? match.index : entries.length;
+    return match ? match.index : afterLast;
   }
 
   const rows = [];
@@ -565,7 +571,7 @@ function visualInsertionIndex(clientX, clientY, draggedId) {
 
   // Removing the dragged item may have left an entire row empty.
   if (clientY < rows[0].top) return 0;
-  if (clientY > rows.at(-1).bottom) return entries.length;
+  if (clientY > rows.at(-1).bottom) return afterLast;
   const row = rows.reduce((closest, candidate) => {
     const distance =
       clientY < candidate.top
@@ -624,6 +630,8 @@ function finishPreviewDrag({ cancelled = false } = {}) {
 
 function beginPreviewDrag(event, id, control) {
   if (!event.isPrimary || event.button !== 0 || isPreviewDragging()) return;
+  // The DOM is already reordered, but hit rectangles still show the old order.
+  if (control.closest(".is-order-pending")) return;
   event.preventDefault();
   dragSession.pointerId = event.pointerId;
   dragSession.providerId = id;
@@ -683,7 +691,7 @@ function trackPreviewPointer(event) {
   const last = dragSession.last;
   if (!last || event.clientX !== last.x || event.clientY !== last.y) {
     dragSession.last = { x: event.clientX, y: event.clientY };
-    movePreviewItem(id, visualInsertionIndex(event.clientX, event.clientY, id), false);
+    movePreviewItem(id, visualInsertionIndex(event.clientX, event.clientY, id));
   }
   if (event.type === "pointerup") finishPreviewDrag();
 }
@@ -695,7 +703,7 @@ window.addEventListener("pointercancel", (event) => {
 });
 window.addEventListener("blur", () => finishPreviewDrag({ cancelled: true }));
 
-function updateFlutterPreview() {
+function updateFlutterPreview(options) {
   window.updateButtonPreview?.({
     direction: state.direction,
     shape: effectiveShape(),
@@ -710,7 +718,7 @@ function updateFlutterPreview() {
         logo: thumbnailPath(visual.preview),
       };
     }),
-  });
+  }, options);
 }
 
 function renderPreview() {

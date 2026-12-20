@@ -55,7 +55,7 @@ test("a tap or a stationary release after a layout change preserves the intended
   const button = {
     ...control,
     focus() {}, setPointerCapture() {}, hasPointerCapture: () => false,
-    closest: () => ({ classList: classes }),
+    closest: selector => selector === ".preview-item" ? { classList: classes } : null,
   };
   let shifted = false;
   const preview = {
@@ -113,8 +113,8 @@ test("a pending control without a hit area is not a drop target", () => {
     },
   };
   const dropBelowApple = runInNewContext(chooser + `
-    (direction) => {
-      state.selectedIds = ["google", "apple", "naver"];
+    (direction, ids) => {
+      state.selectedIds = ids;
       state.direction = direction;
       return visualInsertionIndex(80, 60, "google");
     }
@@ -124,7 +124,8 @@ test("a pending control without a hit area is not a drop target", () => {
     document: { ...context.document, querySelector: () => preview },
   });
   for (const direction of ["vertical", "horizontal"]) {
-    assert.equal(dropBelowApple(direction), 1);
+    assert.equal(dropBelowApple(direction, ["google", "apple", "naver"]), 1);
+    assert.equal(dropBelowApple(direction, ["google", "naver", "apple"]), 2);
   }
 });
 

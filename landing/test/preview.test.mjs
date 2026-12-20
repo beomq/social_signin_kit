@@ -13,13 +13,19 @@ function host() {
   let controls = [];
   let frame;
   let timer;
+  let focused;
   const retry = {
     hidden: true,
     addEventListener(name, fn) { events[name] = fn; },
   };
   const surface = {
     getBoundingClientRect: () => ({ width: 340, height: 180, top: 20, bottom: 200 }),
-    classList: { add: key => classes.add(key), remove: key => classes.delete(key) },
+    classList: {
+      add: key => classes.add(key),
+      remove: key => classes.delete(key),
+      contains: key => classes.has(key),
+    },
+    contains: node => node === focused,
     prepend(node) { frame = node; },
     querySelectorAll() { return controls; },
   };
@@ -32,6 +38,7 @@ function host() {
     location: { origin },
     window,
     document: {
+      get activeElement() { return focused; },
       querySelector(selector) { return selector === ".preview-surface" ? surface : retry; },
       createElement() {
         return {
@@ -53,11 +60,14 @@ function host() {
     events, retry, sent,
     get child() { return frame?.contentWindow; },
     get live() { return classes.has("is-flutter"); },
+    get orderPending() { return classes.has("is-order-pending"); },
     get height() { return frame?.style.height; },
     timeout() { timer(); },
-    select(...ids) {
+    select(...ids) { this.update(ids); },
+    update(ids, options) {
+      focused = options?.keyboardTarget ?? focused;
       controls = ids.map(id => ({ dataset: { previewId: id }, style: { setProperty() {} } }));
-      window.updateButtonPreview({ locale: "en", items: ids.map(id => ({ id })) });
+      window.updateButtonPreview({ locale: "en", items: ids.map(id => ({ id })) }, options);
     },
     receive(data, source = this.child, from = origin) {
       events.message({ source, origin: from, data });
@@ -121,6 +131,35 @@ test("adding providers keeps the last Flutter frame until the latest layout arri
   page.events.click();
   page.receive({ type: "preview:ready" });
   assert.deepEqual(page.sent.at(-1).message.items.map(item => item.id), ["google", "naver"]);
+});
+
+test("only the matching keyboard layout reveals the moved button once", () => {
+  const page = host();
+  page.select("google", "apple");
+  page.events.visibility([{ isIntersecting: true }]);
+  page.events.start();
+  page.receive({ type: "preview:ready" });
+  const layout = revision => page.receive({
+    type: "preview:layout", revision, bounds: [[0, 0, 240, 48], [0, 60, 240, 48]],
+  });
+  layout(1);
+  let scrolls = 0;
+  const keyboardTarget = { matches: () => true, scrollIntoView() { scrolls++; } };
+  page.update(["apple", "google"], { reordered: true, keyboardTarget });
+  layout(1);
+  assert.equal(page.orderPending, true);
+  assert.equal(scrolls, 0);
+  layout(2);
+  assert.equal(page.orderPending, false);
+  assert.equal(scrolls, 1);
+  layout(2);
+  page.select("apple", "google");
+  layout(3);
+  assert.equal(scrolls, 1);
+  page.update(["google", "apple"], { reordered: true });
+  assert.equal(page.orderPending, true);
+  page.timeout();
+  assert.equal(page.orderPending, false);
 });
 
 test("leaving the viewport before idle cancels loading until visible again", () => {
