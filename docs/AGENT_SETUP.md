@@ -75,9 +75,11 @@ Requirements:
        path: /absolute/path/to/social_signin_kit
 
    Substitute the actual local clone path; a sibling directory is not required.
-   Run `fvm flutter pub get` in the app directory.
+   Run `flutter pub get` in the app directory, or `fvm flutter pub get` when the
+   app pins Flutter with FVM.
 
-3. Use `fvm flutter` and `fvm dart` for commands. Don't invent package versions
+3. Use the app's Flutter toolchain: `fvm flutter` and `fvm dart` when the app
+   has `.fvmrc`, otherwise `flutter` and `dart`. Don't invent package versions
    or use an unverified Git URL.
 4. Import:
 
@@ -182,7 +184,8 @@ Requirements:
 14. Add or update focused app tests for the rendered provider, shape, locale,
     callback, disabled state, list layout, and asset path as relevant. Don't use
     fixed sleeps.
-15. Run focused tests and `fvm flutter analyze`. Run the affected build when the
+15. Run focused tests and `flutter analyze` (through FVM when the app uses it).
+    Run the affected build when the
     app provides one. Report commands and exit codes without claiming that
     provider login works unless the real authentication flow was exercised.
 16. Keep changes inside the consuming app's approved scope. Don't modify,

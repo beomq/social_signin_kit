@@ -1247,7 +1247,7 @@ Integration rules:
 - Never put credentials in the handoff. Verify cancellation, rejection and the resulting session before changing navigation.
 - Keep loading, duplicate-request prevention, errors, tokens, and navigation in the app.
 - Add or update focused tests for provider order, layout, shape, asset paths, disabled state, and callback wiring.
-- Run the app's focused tests, fvm flutter analyze, and its affected build or real entry point.
+- Run the app's focused tests, flutter analyze (fvm flutter analyze when the app pins Flutter with FVM), and its affected build or real entry point.
 - Report changed files, exact asset sources and hashes, conversion commands, verification results, and authentication behavior actually exercised.
 - Do not claim provider login works unless the real authentication flow was exercised.`;
 }

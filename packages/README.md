@@ -1,7 +1,8 @@
 # Optional sign-in modules
 
-Install only the SDKs your app uses. The [UI package](../README.md) stays on
-Flutter 3.29+ and has no authentication dependencies. Each module below has
+Install only the SDKs your app uses. The [UI package](../README.md) needs
+Flutter 3.50+ from 0.3 (Flutter 3.29 to 3.47 apps resolve 0.2.x) and has no
+authentication dependencies. Each module below has
 its own `pubspec.yaml` and can also be used without the UI package.
 
 [한국어 연동 가이드](../docs/AUTH_INTEGRATION.md) · [Flutter code for six combinations](integration_example/lib/sign_in_actions.dart) · [Setup checklist](https://beomq.github.io/social_signin_kit/landing/index.html#integration)
@@ -63,7 +64,7 @@ dependencies:
       path: packages/social_signin_kit_google
 ```
 
-Run `fvm flutter pub get` in your app. Import the SDK directly only when the
+Run `flutter pub get` in your app. Import the SDK directly only when the
 app also declares that SDK as a direct dependency. Configure Firebase or
 Supabase through the app's usual initialization code before constructing an
 adapter. The individual READMEs link to the platform instructions.
@@ -81,7 +82,7 @@ attempt ID before exchanging credentials, as in the
 in the app's auth service so a second request waits for an ongoing exchange.
 
 ```dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:social_signin_kit/social_signin_kit.dart';
 import 'package:social_signin_kit_google/social_signin_kit_google.dart';
 import 'package:social_signin_kit_firebase/social_signin_kit_firebase.dart';

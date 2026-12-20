@@ -40,7 +40,7 @@ dependencies:
     path: ../social_signin_kit/packages/social_signin_kit_firebase
 ```
 
-모듈은 pub.dev에 게시하지 않았다. [Git 고정 설치와 전체 버튼 예제](../packages/README.md)도 참고한다. 앱에서 `fvm flutter pub get`을 실행하고 각 모듈의 공개 파일만 가져온다.
+모듈은 pub.dev에 게시하지 않았다. [Git 고정 설치와 전체 버튼 예제](../packages/README.md)도 참고한다. 앱에서 `flutter pub get`을 실행하고 각 모듈의 공개 파일만 가져온다.
 
 **앱의 빌드 설정도 확인한다.** 여섯 모듈을 함께 설치한 Flutter 3.47.9 앱은 Android `minSdk 24`·`compileSdk 36`, iOS 배포 대상 15.0에서 빌드했다. 선택한 모듈과 `pubspec.lock`에 확정된 플러그인 버전에 따라 필요한 조건이 달라진다. 예를 들어 Google만 설치한 Flutter 3.29.2 앱과 여섯 모듈을 쓴 앱은 서로 다른 버전의 Android용 Google 플러그인을 가져왔다.
 

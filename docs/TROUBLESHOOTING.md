@@ -108,13 +108,29 @@ SocialButtonList.vertical(
 `SocialLoginButton` 또는 `SocialLoginProvider` 오류가 나면
 [마이그레이션](MIGRATION.md)을 참고하세요.
 
+## Flutter 3.47 이하에서 0.3.0을 설치할 수 없음
+
+0.3.0은 Flutter 3.50과 Dart 3.14 이상이 필요합니다. 이전 Flutter 앱은
+`social_signin_kit: ^0.2.2`를 유지하세요. `flutter pub add social_signin_kit`은
+앱의 SDK에 맞는 버전을 자동으로 고릅니다.
+
+## 버튼 라벨이 앱 폰트와 다름
+
+0.3.0 라벨은 `material_ui` 테마의 `labelLarge`를 따릅니다. 아직
+`package:flutter/material.dart`를 쓰는 앱이나 Cupertino 앱에서는 주변
+`DefaultTextStyle`의 폰트를 따릅니다. `Scaffold`나 `Material` 밖에 둔 버튼은
+Material 경고 스타일을 따르지 않고 기본 글꼴을 씁니다.
+
+0.2.x를 `material_ui` 앱에서 쓰면 라벨이 기본 글꼴(Roboto 등)로 보일 수
+있습니다. 0.3.0으로 올리거나 앱을 `MaterialUiCompatibilityBridge`로 감싸세요.
+
 ## 확인 명령
 
 소비 앱의 변경 범위에 맞는 테스트와 분석을 실행합니다.
 
 ```sh
-fvm flutter test
-fvm flutter analyze
+flutter test
+flutter analyze
 ```
 
 명령 통과와 실제 인증 성공은 별개입니다. 실제 화면에서 활성, 비활성, locale,

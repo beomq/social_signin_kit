@@ -2,7 +2,8 @@
 
 Build sign-in and account connection buttons in Flutter. Choose from **35
 providers**, use English or Korean labels, and connect each button to a
-callback in your app. The UI package depends only on Flutter.
+callback in your app. The UI package depends only on Flutter and its
+`material_ui` package.
 
 [Try the button builder](https://beomq.github.io/social_signin_kit/landing/index.html?lang=en) · [Get started](https://beomq.github.io/social_signin_kit/landing/getting-started.html?lang=en) · [한국어 연동 가이드](https://github.com/beomq/social_signin_kit/blob/main/docs/AUTH_INTEGRATION.md)
 
@@ -13,22 +14,33 @@ The package ships no brand images or authentication SDKs.
 
 ## Install
 
-Requires Flutter 3.29 or later and Dart 3.7 or later. Add this entry under
-`dependencies` in your app's `pubspec.yaml`, then run `fvm flutter pub get`.
+Run this in your app directory. Pub picks the newest release that supports
+your Flutter SDK.
 
-```yaml
-dependencies:
-  social_signin_kit: ^0.2.2
+```sh
+flutter pub add social_signin_kit
 ```
+
+| Your app | Release |
+| --- | --- |
+| Flutter 3.50 or later, Dart 3.14 or later | 0.3.x |
+| Flutter 3.29 to 3.47, Dart 3.7 or later | 0.2.x |
+
+Version 0.3 is tested on Flutter 3.50.0 and on the latest stable release. It
+builds the buttons with the standalone
+[`material_ui`](https://pub.dev/packages/material_ui) package, which replaces
+the deprecated `package:flutter/material.dart`. Apps that have not migrated yet
+keep working, and the labels still use the app font. To migrate an app, run
+`dart fix --apply --code=migrate_design_widgets`.
 
 ## Try a button
 
-Paste this into `lib/main.dart` of a Flutter app with Material icons enabled.
-Tap the button to see the callback run. This demo needs no logo files or
-provider credentials.
+Paste this into `lib/main.dart` of an app created by `flutter create` on
+Flutter 3.50 or later. Tap the button to see the callback run. This demo needs
+no logo files or provider credentials.
 
 ```dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:social_signin_kit/social_signin_kit.dart';
 
 void main() => runApp(const MaterialApp(home: SignInPage()));

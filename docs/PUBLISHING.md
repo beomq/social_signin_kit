@@ -57,7 +57,9 @@ pub.dev의 [패키지 소개 페이지](https://dart.dev/tools/pub/writing-packa
 
 ## 직접 확인
 
-`fvm spawn 3.29.0 analyze`, `fvm spawn 3.29.0 test`를 루트·예제에서
-실행하고 3.29.2에서도 반복합니다. 예제 웹 빌드는
-`fvm spawn 3.29.0 build web --release`, 사전 검사는
-`fvm flutter pub publish --dry-run`입니다. 실제 업로드는 별도 사용자 지시 후 진행합니다.
+루트·예제에서 최소 지원 버전인 `fvm flutter analyze`, `fvm flutter test`를
+실행하고 `fvm flavor current analyze`, `fvm flavor current test`로 최신
+stable에서도 반복합니다. 예제 웹 빌드는 `fvm flutter build web --release`,
+사전 검사는 `fvm dart pub publish --dry-run`입니다. pub.dev 점수는
+`pana --no-warning --exit-code-threshold 0 .`으로 160점인지 확인합니다.
+실제 업로드는 별도 사용자 지시 후 진행합니다.

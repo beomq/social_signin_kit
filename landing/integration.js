@@ -207,8 +207,8 @@ window.signInIntegration = function ({ providers, platform, backend, locale, sou
       : t("This assumes a social_signin_kit checkout next to the app. Adjust the paths in pubspec.yaml to match your folders.",
           "앱 옆에 social_signin_kit 폴더로 저장소를 받은 예시입니다. pubspec.yaml의 경로를 실제 위치에 맞추세요.");
     lines.push("", "## " + (git ? t("Install from Git", "Git으로 설치") : t("Local checkout", "로컬 모듈 설치")),
-      "", installNote, "", "```yaml", yaml, "```", "", t("Run `fvm flutter pub get` in the app and initialize each SDK once.",
-      "앱에서 `fvm flutter pub get`을 실행하고 사용하는 SDK를 한 번씩 초기화한다."));
+      "", installNote, "", "```yaml", yaml, "```", "", t("Run `flutter pub get` in the app and initialize each SDK once.",
+      "앱에서 `flutter pub get`을 실행하고 사용하는 SDK를 한 번씩 초기화한다."));
   }
   for (const row of rows) {
     lines.push("", "## " + row.name + " · " + row.purpose, "", "`" + row.callback + "` — " + row.summary);

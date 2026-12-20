@@ -78,7 +78,7 @@ Slack 20px와 VK 28px는 각 provider 버튼 규격을 유지합니다. 다른 �
 갱신하세요.
 
 ```sh
-fvm flutter pub get
+flutter pub get
 ```
 
 ## 경로 직접 지정
@@ -142,7 +142,7 @@ OAuth 2.0을 사용한다는 사실과 공식 권한 승인 화면을 확인할 
 
 ### `Unable to load asset`
 
-- 패키지 기본값이라면 `fvm flutter pub get` 후 앱을 다시 시작하고 패키지 빌드
+- 패키지 기본값이라면 `flutter pub get` 후 앱을 다시 시작하고 패키지 빌드
   자산에 해당 경로가 있는지 확인합니다.
 - 명시적 `logo`라면 소비 앱 파일명과 대소문자, `pubspec.yaml` 등록을
   확인합니다.
