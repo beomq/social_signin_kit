@@ -29,11 +29,11 @@ Google 계정을 골라도 Firebase나 우리 서버가 인증을 거절하면 �
 
 `…WithFirebase`와 `…WithSupabase`는 [조합 예제](../packages/integration_example/lib/sign_in_actions.dart)에 들어 있는 앱 함수다. 필요한 함수만 앱의 인증 서비스로 가져온다. 네이버를 Supabase에 직접 연결하는 경로나 카카오·네이버용 서버는 제공하지 않는다.
 
-**설치 예시** — Flutter 앱 옆에 이 저장소를 `social_signin_kit`이라는 이름으로 받았다면 다음처럼 필요한 모듈만 앱의 `pubspec.yaml`에 넣는다. 버튼 패키지와 여섯 모듈의 설치 조건은 서로 다르다.
+**설치 예시** — Flutter 앱 옆에 이 저장소를 `social_signin_kit`이라는 이름으로 받았다면 다음처럼 필요한 모듈만 앱의 `pubspec.yaml`에 넣는다. 버튼 패키지와 여섯 모듈의 설치 조건은 서로 다르다. 버튼 패키지 0.3은 Flutter 3.50 이상이 필요하다. Flutter 3.29~3.47 앱은 `^0.2.2`를 쓴다.
 
 ```yaml
 dependencies:
-  social_signin_kit: ^0.2.2
+  social_signin_kit: ^0.3.0
   social_signin_kit_google:
     path: ../social_signin_kit/packages/social_signin_kit_google
   social_signin_kit_firebase:

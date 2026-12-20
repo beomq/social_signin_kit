@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.3.0 (unreleased)
+## 0.3.0
 
 - Require Flutter 3.50 and Dart 3.14. The buttons now use the standalone
   `material_ui` package instead of the deprecated

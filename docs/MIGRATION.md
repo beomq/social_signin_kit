@@ -6,9 +6,6 @@
 `package:flutter/material.dart`가 deprecated되어 버튼을 독립 패키지
 `material_ui`로 만듭니다. 공개 API는 바뀌지 않았습니다.
 
-0.3.0은 아직 pub.dev에 게시되지 않았습니다. 게시 전에는 `^0.2.2`를 유지하고,
-아래 단계는 게시된 뒤에 진행합니다.
-
 - Flutter 3.29~3.47 앱은 그대로 둡니다. pub이 0.2.x를 계속 선택합니다.
 - Flutter 3.50 이상 앱은 제약을 `social_signin_kit: ^0.3.0`으로 바꾼 뒤
   `flutter pub get`을 실행합니다.

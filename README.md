@@ -23,11 +23,10 @@ flutter pub add social_signin_kit
 
 | Your app | Release |
 | --- | --- |
-| Flutter 3.50 or later, Dart 3.14 or later | 0.3.x (not yet on pub.dev) |
+| Flutter 3.50 or later, Dart 3.14 or later | 0.3.x |
 | Flutter 3.29 to 3.47, Dart 3.7 or later | 0.2.x |
 
-Until 0.3.0 is published, every Flutter version resolves 0.2.2. Version 0.3 is
-tested on Flutter 3.50.0 and on the latest stable release. It
+Version 0.3 is tested on Flutter 3.50.0 and on the latest stable release. It
 builds the buttons with the standalone
 [`material_ui`](https://pub.dev/packages/material_ui) package, which replaces
 the deprecated `package:flutter/material.dart`. Apps that have not migrated yet
