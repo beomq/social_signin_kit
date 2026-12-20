@@ -238,6 +238,20 @@ void main() {
     );
     expect(labelFamily(), 'AmbientFont');
 
+    await tester.pumpWidget(
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        builder: (context, child) => const DefaultTextStyle(
+          style: TextStyle(
+            fontFamily: 'UnderlinedFont',
+            decoration: TextDecoration.underline,
+          ),
+          child: Center(child: button),
+        ),
+      ),
+    );
+    expect(labelFamily(), 'UnderlinedFont');
+
     // Without a Material surface the ambient style is Material's underlined
     // monospace warning, which the label must not adopt.
     await tester.pumpWidget(

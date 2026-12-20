@@ -80,6 +80,8 @@ If the account can change while the screen stays mounted, also check the
 attempt ID before exchanging credentials, as in the
 [combined example](integration_example/README.md). Serialize session changes
 in the app's auth service so a second request waits for an ongoing exchange.
+The snippet imports `material_ui`, which `flutter create` adds from Flutter
+3.50. On older Flutter, import `package:flutter/material.dart` instead.
 
 ```dart
 import 'package:material_ui/material_ui.dart';

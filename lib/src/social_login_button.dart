@@ -938,13 +938,12 @@ TextStyle _labelBaseStyle(BuildContext context) {
   final themed = Theme.of(context).textTheme.labelLarge!;
   if (context.findAncestorWidgetOfExactType<Theme>() != null) return themed;
   final ambient = DefaultTextStyle.of(context).style;
-  final decoration = ambient.decoration;
-  // Material marks text outside any Material surface with an underlined
-  // monospace warning style. Keep the package typography in that case.
-  if (ambient.fontFamily == null ||
-      (decoration != null && decoration.contains(TextDecoration.underline))) {
-    return themed;
-  }
+  // MaterialApp marks text outside any Material surface with a monospace,
+  // double-underlined warning style. Keep the package typography in that case.
+  final isMaterialWarning =
+      ambient.fontFamily == 'monospace' &&
+      ambient.decorationStyle == TextDecorationStyle.double;
+  if (ambient.fontFamily == null || isMaterialWarning) return themed;
   return themed.copyWith(
     fontFamily: ambient.fontFamily,
     fontFamilyFallback: ambient.fontFamilyFallback,
