@@ -1,12 +1,20 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'social_button_models.dart';
 import 'social_login_provider.dart';
 
-enum SocialLoginButtonShape { rectangle, circle }
+/// Shapes for the compatibility [SocialLoginButton].
+enum SocialLoginButtonShape {
+  /// A rounded rectangle, like [SocialButtonShape.rounded].
+  rectangle,
+
+  /// A logo-only circle, like [SocialButtonShape.circle].
+  circle,
+}
 
 final _reportedAppearanceFallbacks = <(Social, SocialButtonAppearance)>{};
 
@@ -16,6 +24,7 @@ final _reportedAppearanceFallbacks = <(Social, SocialButtonAppearance)>{};
 /// This package does not include or redistribute provider logos.
 /// Explicit settings override the enclosing [SocialButtonList].
 class SocialButton extends StatelessWidget {
+  /// Creates a button whose [logo] is an asset path in the app bundle.
   const SocialButton({
     super.key,
     required this.social,
@@ -52,11 +61,22 @@ class SocialButton extends StatelessWidget {
   }) : logo = null,
        logoWidget = logo;
 
+  /// The provider whose label and palette the button uses.
   final Social social;
+
+  /// Called when the button is activated. Null disables the button.
   final VoidCallback? onPressed;
+
+  /// App asset path of the logo. Null for [SocialButton.custom].
   final String? logo;
+
+  /// App-owned logo widget from [SocialButton.custom]. Null for asset logos.
   final Widget? logoWidget;
+
+  /// Focus node owned by the app, for example to restore focus after sign-in.
   final FocusNode? focusNode;
+
+  /// Whether the button requests focus when it is first built.
   final bool autofocus;
 
   /// App-owned progress state. Hides content, preserves size, and blocks input.
@@ -81,7 +101,11 @@ class SocialButton extends StatelessWidget {
   /// Null inherits the list locale, then Flutter's [Localizations] locale.
   /// Without localizations, English is used. Only `ko` selects Korean.
   final Locale? locale;
+
+  /// Visible label. Null uses the provider label for the resolved locale.
   final String? label;
+
+  /// Accessible name. Null uses the visible label.
   final String? semanticLabel;
 
   @override
@@ -93,6 +117,7 @@ class SocialButton extends StatelessWidget {
     );
     final defaults = _SocialButtonDefaults.maybeOf(context);
     final data = socialLoginProviderData(social);
+    final effectiveSize = size ?? defaults?.size ?? 48;
     final requestedShape =
         shape ?? defaults?.shape ?? SocialButtonShape.rounded;
     final effectiveShape = data.capabilities.effectiveShape(requestedShape);
@@ -122,12 +147,13 @@ class SocialButton extends StatelessWidget {
           key: ValueKey(logo),
           fit: BoxFit.contain,
           excludeFromSemantics: true,
-          errorBuilder:
-              (context, error, stackTrace) => _LogoAssetError(
-                path: logo!,
-                error: error,
-                stackTrace: stackTrace,
-              ),
+          gaplessPlayback: true,
+          cacheHeight: _logoDecodeHeight(context, social, effectiveSize),
+          errorBuilder: (context, error, stackTrace) => _LogoAssetError(
+            path: logo!,
+            error: error,
+            stackTrace: stackTrace,
+          ),
         );
     return _SocialButton(
       provider: social,
@@ -138,7 +164,7 @@ class SocialButton extends StatelessWidget {
       isLoading: isLoading,
       shape: effectiveShape,
       appearance: effectiveAppearance,
-      size: size ?? defaults?.size ?? 48,
+      size: effectiveSize,
       locale: locale ?? defaults?.locale,
       label: label,
       semanticLabel: semanticLabel,
@@ -157,6 +183,7 @@ class SocialButton extends StatelessWidget {
 /// An explicit circle remains square, including inside a vertical list.
 /// This widget does not own scrolling.
 class SocialButtonList extends StatelessWidget {
+  /// Stacks [items] in a column and stretches labelled buttons to its width.
   const SocialButtonList.vertical({
     super.key,
     required this.items,
@@ -167,6 +194,7 @@ class SocialButtonList extends StatelessWidget {
     this.spacing = 8,
   }) : _vertical = true;
 
+  /// Places [items] in rows that wrap. Items default to circles.
   const SocialButtonList.horizontal({
     super.key,
     required this.items,
@@ -177,10 +205,19 @@ class SocialButtonList extends StatelessWidget {
     this.spacing = 8,
   }) : _vertical = false;
 
+  /// Buttons to show, in order.
   final List<SocialButton> items;
+
+  /// Shape for items that do not set [SocialButton.shape].
   final SocialButtonShape shape;
+
+  /// Appearance for items that do not set [SocialButton.appearance].
   final SocialButtonAppearance appearance;
+
+  /// Size for items that do not set [SocialButton.size].
   final double size;
+
+  /// Locale for items that do not set [SocialButton.locale].
   final Locale? locale;
 
   /// Space between items, and between horizontal runs. Defaults to 8.
@@ -202,22 +239,21 @@ class SocialButtonList extends StatelessWidget {
       expand: _vertical,
       child: LimitedBox(
         maxWidth: 280,
-        child:
-            _vertical
-                ? SizedBox(
-                  width: double.infinity,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      for (var index = 0; index < items.length; index++) ...[
-                        if (index > 0) SizedBox(height: spacing),
-                        items[index],
-                      ],
+        child: _vertical
+            ? SizedBox(
+                width: double.infinity,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (var index = 0; index < items.length; index++) ...[
+                      if (index > 0) SizedBox(height: spacing),
+                      items[index],
                     ],
-                  ),
-                )
-                : Wrap(spacing: spacing, runSpacing: spacing, children: items),
+                  ],
+                ),
+              )
+            : Wrap(spacing: spacing, runSpacing: spacing, children: items),
       ),
     );
   }
@@ -253,6 +289,7 @@ class _SocialButtonDefaults extends InheritedWidget {
 
 /// Compatibility API accepting a caller-supplied logo widget.
 class SocialLoginButton extends StatelessWidget {
+  /// Creates a 48 pixel button with a caller-supplied [logo] widget.
   const SocialLoginButton({
     super.key,
     required this.provider,
@@ -268,27 +305,46 @@ class SocialLoginButton extends StatelessWidget {
     this.autofocus = false,
   });
 
+  /// The provider whose label and palette the button uses.
   final SocialLoginProvider provider;
+
+  /// Logo widget supplied by the app.
   final Widget logo;
+
+  /// Called when the button is activated. Null disables the button.
   final VoidCallback? onPressed;
+
+  /// App-owned progress state. Hides content, preserves size, and blocks input.
   final bool isLoading;
+
+  /// Focus node owned by the app, for example to restore focus after sign-in.
   final FocusNode? focusNode;
+
+  /// Whether the button requests focus when it is first built.
   final bool autofocus;
+
+  /// Rectangle or circle shape.
   final SocialLoginButtonShape shape;
+
+  /// Provider color appearance.
   final SocialButtonAppearance appearance;
+
+  /// Label locale. Null uses Flutter's [Localizations] locale, then English.
   final Locale? locale;
+
+  /// Visible label. Null uses the provider label for the resolved locale.
   final String? label;
+
+  /// Accessible name. Null uses the visible label.
   final String? semanticLabel;
 
   @override
   Widget build(BuildContext context) {
-    final requestedShape =
-        shape == SocialLoginButtonShape.circle
-            ? SocialButtonShape.circle
-            : SocialButtonShape.rounded;
-    final effectiveShape = socialLoginProviderData(
-      provider,
-    ).capabilities.effectiveShape(requestedShape);
+    final requestedShape = shape == SocialLoginButtonShape.circle
+        ? SocialButtonShape.circle
+        : SocialButtonShape.rounded;
+    final effectiveShape = socialLoginProviderData(provider).capabilities
+        .effectiveShape(requestedShape);
     return _SocialButton(
       provider: provider,
       logo: logo,
@@ -499,31 +555,29 @@ class _SocialButtonState extends State<_SocialButton> {
       focusNode: _focusNode,
       autofocus: widget.autofocus,
       statesController: _states,
-      onPressed:
-          onPressed == null
-              ? null
-              : () {
-                setState(() => _tapFeedback = true);
-                _feedbackTimer?.cancel();
-                _feedbackTimer = Timer(kThemeChangeDuration, () {
-                  setState(() => _tapFeedback = false);
-                });
-                onPressed();
-              },
+      onPressed: onPressed == null
+          ? null
+          : () {
+              setState(() => _tapFeedback = true);
+              _feedbackTimer?.cancel();
+              _feedbackTimer = Timer(kThemeChangeDuration, () {
+                setState(() => _tapFeedback = false);
+              });
+              onPressed();
+            },
       style: _buttonStyle(
         data,
         appearanceStyle,
         spec,
-        Theme.of(context).textTheme.labelLarge!,
+        _labelBaseStyle(context),
       ),
       child: Semantics(
         label: accessibilityLabel,
-        value:
-            widget.isLoading
-                ? (resolvedLocale.languageCode.toLowerCase() == 'ko'
-                    ? '로딩 중'
-                    : 'Loading')
-                : null,
+        value: widget.isLoading
+            ? (resolvedLocale.languageCode.toLowerCase() == 'ko'
+                  ? '로딩 중'
+                  : 'Loading')
+            : null,
         liveRegion: widget.isLoading,
         excludeSemantics: true,
         child: Stack(
@@ -534,19 +588,17 @@ class _SocialButtonState extends State<_SocialButton> {
               maintainState: true,
               maintainAnimation: true,
               maintainSize: true,
-              child:
-                  shape == SocialButtonShape.circle
-                      ? logoSlot
-                      : _labelledContent(spec, logoSlot, visibleLabel),
+              child: shape == SocialButtonShape.circle
+                  ? logoSlot
+                  : _labelledContent(spec, logoSlot, visibleLabel),
             ),
             if (widget.isLoading)
               Positioned.fill(
                 child: Center(
                   child: SizedBox.square(
-                    dimension:
-                        shape == SocialButtonShape.circle
-                            ? (size / 2).clamp(1, 20).toDouble()
-                            : 20,
+                    dimension: shape == SocialButtonShape.circle
+                        ? (size / 2).clamp(1, 20).toDouble()
+                        : 20,
                     child: CircularProgressIndicator(
                       strokeWidth: 2,
                       color: appearanceStyle.foregroundColor,
@@ -561,15 +613,13 @@ class _SocialButtonState extends State<_SocialButton> {
 
     final button = ValueListenableBuilder<Set<WidgetState>>(
       valueListenable: _states,
-      builder:
-          (context, states, child) => AnimatedOpacity(
-            opacity:
-                states.contains(WidgetState.disabled)
-                    ? (widget.isLoading ? 1 : 0.5)
-                    : 1,
-            duration: kThemeChangeDuration,
-            child: child,
-          ),
+      builder: (context, states, child) => AnimatedOpacity(
+        opacity: states.contains(WidgetState.disabled)
+            ? (widget.isLoading ? 1 : 0.5)
+            : 1,
+        duration: kThemeChangeDuration,
+        child: child,
+      ),
       child: content,
     );
 
@@ -669,14 +719,13 @@ class _SocialButtonState extends State<_SocialButton> {
     // caller-owned logo. Keeping the base palette avoids opaque logo seams.
     // Choose a visible wash without reducing the tested text contrast.
     // These washes are package choices, not official interaction colors.
-    final overlayBase =
-        appearanceStyle.foregroundColor.computeLuminance() > 0.5
-            ? (appearanceStyle.backgroundColor.computeLuminance() < 0.02
-                ? Colors.white
-                : Colors.black)
-            : (appearanceStyle.backgroundColor.computeLuminance() < 0.8
-                ? Colors.white
-                : Colors.black);
+    final overlayBase = appearanceStyle.foregroundColor.computeLuminance() > 0.5
+        ? (appearanceStyle.backgroundColor.computeLuminance() < 0.02
+              ? Colors.white
+              : Colors.black)
+        : (appearanceStyle.backgroundColor.computeLuminance() < 0.8
+              ? Colors.white
+              : Colors.black);
     Color foregroundFor(Set<WidgetState> states) {
       return appearanceStyle.foregroundColor;
     }
@@ -702,18 +751,17 @@ class _SocialButtonState extends State<_SocialButton> {
       // Ink paints below opaque caller-owned logos. Give the logo the same
       // state wash without dimming the label or adding another input owner.
       splashFactory: NoSplash.splashFactory,
-      backgroundBuilder:
-          (context, states, child) => TweenAnimationBuilder<Color?>(
+      backgroundBuilder: (context, states, child) =>
+          TweenAnimationBuilder<Color?>(
             tween: ColorTween(begin: feedbackFor({}), end: feedbackFor(states)),
             duration: kThemeChangeDuration,
-            builder:
-                (context, color, child) => Stack(
-                  fit: StackFit.passthrough,
-                  children: [
-                    Positioned.fill(child: ColoredBox(color: color!)),
-                    _LogoFeedback(color: color, child: child!),
-                  ],
-                ),
+            builder: (context, color, child) => Stack(
+              fit: StackFit.passthrough,
+              children: [
+                Positioned.fill(child: ColoredBox(color: color!)),
+                _LogoFeedback(color: color, child: child!),
+              ],
+            ),
             child: child,
           ),
       backgroundColor: WidgetStateProperty.resolveWith((states) {
@@ -754,10 +802,10 @@ class _SocialButtonState extends State<_SocialButton> {
       padding: WidgetStatePropertyAll(
         isCircle
             ? EdgeInsets.all(
-              ((size - (spec.logoSize ?? size / 2)) / 2)
-                  .clamp(0, size / 4)
-                  .toDouble(),
-            )
+                ((size - (spec.logoSize ?? size / 2)) / 2)
+                    .clamp(0, size / 4)
+                    .toDouble(),
+              )
             : spec.padding,
       ),
       minimumSize: WidgetStatePropertyAll(
@@ -811,14 +859,14 @@ _ProviderButtonSpec _buttonSpec(
   Social.line =>
     usesProviderLogoLayout
         ? _ProviderButtonSpec(
-          logoSize: 30,
-          logoLabelSpacing: size * 4 / 11,
-          separatorColor: const Color(0x14000000),
-          padding: EdgeInsets.symmetric(
-            horizontal: size * 4 / 11,
-            vertical: size * 2 / 11,
-          ),
-        )
+            logoSize: 30,
+            logoLabelSpacing: size * 4 / 11,
+            separatorColor: const Color(0x14000000),
+            padding: EdgeInsets.symmetric(
+              horizontal: size * 4 / 11,
+              vertical: size * 2 / 11,
+            ),
+          )
         : const _ProviderButtonSpec(separatorColor: Color(0x14000000)),
   Social.slack => const _ProviderButtonSpec(
     logoSize: 20,
@@ -853,10 +901,9 @@ _ProviderButtonSpec _buttonSpec(
     fontSize: 14,
     lineHeight: 20 / 14,
     fontWeight: FontWeight.w500,
-    padding:
-        usesProviderLogoLayout
-            ? const EdgeInsets.fromLTRB(12, 10, 12, 10)
-            : const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+    padding: usesProviderLogoLayout
+        ? const EdgeInsets.fromLTRB(12, 10, 12, 10)
+        : const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
   ),
   Social.apple => const _ProviderButtonSpec(
     logoSize: 44,
@@ -869,6 +916,40 @@ _ProviderButtonSpec _buttonSpec(
   ),
   _ => _ProviderButtonSpec(logoSize: usesProviderLogoLayout ? 24 : null),
 };
+
+/// Physical pixel height that covers the logo slot of an asset logo.
+///
+/// The slot never grows past the provider logo size, so decoding the app's
+/// image at this height keeps it sharp without holding the source resolution.
+int _logoDecodeHeight(BuildContext context, Social social, double size) {
+  final extent =
+      _buttonSpec(social, size: size, usesProviderLogoLayout: true).logoSize ??
+      size / 2;
+  final pixelRatio = MediaQuery.maybeDevicePixelRatioOf(context) ?? 1;
+  return (extent * pixelRatio).ceil();
+}
+
+/// Label typography from the enclosing `material_ui` [Theme].
+///
+/// Apps that still use `package:flutter/material.dart`, Cupertino, or plain
+/// widgets provide a different theme class that this package cannot read.
+/// Their ambient [DefaultTextStyle] carries the app font, so follow it.
+TextStyle _labelBaseStyle(BuildContext context) {
+  final themed = Theme.of(context).textTheme.labelLarge!;
+  if (context.findAncestorWidgetOfExactType<Theme>() != null) return themed;
+  final ambient = DefaultTextStyle.of(context).style;
+  final decoration = ambient.decoration;
+  // Material marks text outside any Material surface with an underlined
+  // monospace warning style. Keep the package typography in that case.
+  if (ambient.fontFamily == null ||
+      (decoration != null && decoration.contains(TextDecoration.underline))) {
+    return themed;
+  }
+  return themed.copyWith(
+    fontFamily: ambient.fontFamily,
+    fontFamilyFallback: ambient.fontFamilyFallback,
+  );
+}
 
 class _LogoFeedback extends InheritedWidget {
   const _LogoFeedback({required this.color, required super.child});
@@ -892,8 +973,8 @@ class _LogoSlot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final feedback =
-        context.dependOnInheritedWidgetOfExactType<_LogoFeedback>()!;
+    final feedback = context
+        .dependOnInheritedWidgetOfExactType<_LogoFeedback>()!;
     return SizedBox(
       width: size * aspectRatio,
       height: size,
@@ -901,13 +982,61 @@ class _LogoSlot extends StatelessWidget {
         child: AspectRatio(
           aspectRatio: aspectRatio,
           child: ExcludeSemantics(
-            child: ColorFiltered(
-              colorFilter: ColorFilter.mode(feedback.color, BlendMode.srcATop),
-              child: logo,
-            ),
+            child: _LogoWash(color: feedback.color, child: logo),
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Tints the logo's opaque pixels with the interaction wash.
+///
+/// Unlike [ColorFiltered], it composites only while the wash is visible, so
+/// idle buttons paint their logos without an offscreen layer.
+class _LogoWash extends SingleChildRenderObjectWidget {
+  const _LogoWash({required this.color, super.child});
+
+  final Color color;
+
+  @override
+  _RenderLogoWash createRenderObject(BuildContext context) =>
+      _RenderLogoWash(color);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderLogoWash renderObject) {
+    renderObject.color = color;
+  }
+}
+
+class _RenderLogoWash extends RenderProxyBox {
+  _RenderLogoWash(this._color);
+
+  Color _color;
+
+  set color(Color value) {
+    if (value == _color) return;
+    final wasVisible = _color.a > 0;
+    _color = value;
+    if (wasVisible != value.a > 0) markNeedsCompositingBitsUpdate();
+    markNeedsPaint();
+  }
+
+  @override
+  bool get alwaysNeedsCompositing => child != null && _color.a > 0;
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    if (child == null || _color.a == 0) {
+      layer = null;
+      super.paint(context, offset);
+      return;
+    }
+    layer = context.pushColorFilter(
+      offset,
+      ColorFilter.mode(_color, BlendMode.srcATop),
+      super.paint,
+      oldLayer: layer as ColorFilterLayer?,
     );
   }
 }

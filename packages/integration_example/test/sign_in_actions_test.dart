@@ -85,9 +85,8 @@ void main() {
     final token = Completer<String>();
     var currentAttempt = 1;
     final request = currentAttempt;
-    when(
-      () => auth.signInWithCustomToken(any()),
-    ).thenAnswer((_) async => _Credential());
+    when(() => auth.signInWithCustomToken(any()))
+        .thenAnswer((_) async => _Credential());
     final result = naverWithFirebase(FirebaseSignInAdapter(auth), (_) {
       started.complete();
       return token.future;
@@ -103,9 +102,8 @@ void main() {
     stubNaverLogin();
     final auth = _Firebase();
     final credential = _Credential();
-    when(
-      () => auth.signInWithCustomToken('from-server'),
-    ).thenAnswer((_) async => credential);
+    when(() => auth.signInWithCustomToken('from-server'))
+        .thenAnswer((_) async => credential);
     final firebase = FirebaseSignInAdapter(auth);
     await expectLater(
       naverWithFirebase(

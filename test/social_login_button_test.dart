@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:social_signin_kit/social_signin_kit.dart';
 
 void main() {
@@ -545,13 +545,11 @@ Color _feedbackColor(
   ButtonStyle style,
   Set<WidgetState> states,
 ) {
-  final layer =
-      style.backgroundBuilder!(
-            tester.element(find.byType(TextButton)),
-            states,
-            const SizedBox(),
-          )
-          as TweenAnimationBuilder<Color?>;
+  final layer = style.backgroundBuilder!(
+    tester.element(find.byType(TextButton)),
+    states,
+    const SizedBox(),
+  ) as TweenAnimationBuilder<Color?>;
   return layer.tween.end!;
 }
 
@@ -576,14 +574,12 @@ double _contrastRatio({required Color foreground, required Color background}) {
   final composited = Color.alphaBlend(foreground, background);
   final foregroundLuminance = composited.computeLuminance();
   final backgroundLuminance = background.computeLuminance();
-  final lighter =
-      foregroundLuminance > backgroundLuminance
-          ? foregroundLuminance
-          : backgroundLuminance;
-  final darker =
-      foregroundLuminance > backgroundLuminance
-          ? backgroundLuminance
-          : foregroundLuminance;
+  final lighter = foregroundLuminance > backgroundLuminance
+      ? foregroundLuminance
+      : backgroundLuminance;
+  final darker = foregroundLuminance > backgroundLuminance
+      ? backgroundLuminance
+      : foregroundLuminance;
 
   return (lighter + 0.05) / (darker + 0.05);
 }

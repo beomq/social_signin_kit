@@ -268,9 +268,8 @@ void main() {
           throwsUnsupportedError,
         );
         expect(
-          () =>
-              capabilities.shapes[SocialButtonShape.circle] =
-                  SocialButtonSupport.supported,
+          () => capabilities.shapes[SocialButtonShape.circle] =
+              SocialButtonSupport.supported,
           throwsUnsupportedError,
         );
       }
@@ -330,15 +329,15 @@ void main() {
           capabilities.appearances,
           themed.contains(provider)
               ? const [
-                SocialButtonAppearance.providerDefault,
-                SocialButtonAppearance.light,
-                SocialButtonAppearance.dark,
-              ]
+                  SocialButtonAppearance.providerDefault,
+                  SocialButtonAppearance.light,
+                  SocialButtonAppearance.dark,
+                ]
               : provider == Social.paypal
               ? const [
-                SocialButtonAppearance.providerDefault,
-                SocialButtonAppearance.light,
-              ]
+                  SocialButtonAppearance.providerDefault,
+                  SocialButtonAppearance.light,
+                ]
               : const [SocialButtonAppearance.providerDefault],
           reason: provider.name,
         );
@@ -415,12 +414,11 @@ void main() {
       };
 
       for (final provider in SocialLoginProvider.values) {
-        final expected =
-            signInProviders.contains(provider)
-                ? SocialLoginGuidance.signInButton
-                : unverifiedProviders.contains(provider)
-                ? SocialLoginGuidance.unverified
-                : SocialLoginGuidance.generalBrand;
+        final expected = signInProviders.contains(provider)
+            ? SocialLoginGuidance.signInButton
+            : unverifiedProviders.contains(provider)
+            ? SocialLoginGuidance.unverified
+            : SocialLoginGuidance.generalBrand;
         expect(socialLoginProviderData(provider).guidance, expected);
       }
     });
@@ -475,14 +473,13 @@ void main() {
         ...unverified,
       }, unorderedEquals(Social.values));
       for (final provider in Social.values) {
-        final expected =
-            authentication.contains(provider)
-                ? SocialLoginPurpose.authentication
-                : authorization.contains(provider)
-                ? SocialLoginPurpose.authorization
-                : both.contains(provider)
-                ? SocialLoginPurpose.authenticationAndAuthorization
-                : SocialLoginPurpose.unverified;
+        final expected = authentication.contains(provider)
+            ? SocialLoginPurpose.authentication
+            : authorization.contains(provider)
+            ? SocialLoginPurpose.authorization
+            : both.contains(provider)
+            ? SocialLoginPurpose.authenticationAndAuthorization
+            : SocialLoginPurpose.unverified;
         expect(socialLoginProviderData(provider).purpose, expected);
       }
     });
@@ -634,14 +631,12 @@ double _contrastRatio({required Color foreground, required Color background}) {
     compositeChannel(8),
     compositeChannel(0),
   );
-  final lighter =
-      composited.computeLuminance() > background.computeLuminance()
-          ? composited.computeLuminance()
-          : background.computeLuminance();
-  final darker =
-      composited.computeLuminance() > background.computeLuminance()
-          ? background.computeLuminance()
-          : composited.computeLuminance();
+  final lighter = composited.computeLuminance() > background.computeLuminance()
+      ? composited.computeLuminance()
+      : background.computeLuminance();
+  final darker = composited.computeLuminance() > background.computeLuminance()
+      ? background.computeLuminance()
+      : composited.computeLuminance();
 
   return (lighter + 0.05) / (darker + 0.05);
 }

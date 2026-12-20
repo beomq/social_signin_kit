@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:social_signin_kit/social_signin_kit.dart';
 
 import 'demo_logo.dart';
@@ -59,10 +59,9 @@ class _SignInDemoState extends State<SignInDemo> {
   Widget build(BuildContext context) {
     final ko = Localizations.localeOf(context).languageCode == 'ko';
     final request = _pending;
-    final name =
-        _provider == null
-            ? ''
-            : socialLoginProviderData(_provider!).displayName;
+    final name = _provider == null
+        ? ''
+        : socialLoginProviderData(_provider!).displayName;
     final status = switch (_outcome) {
       _Outcome.signedIn =>
         ko ? '$name 모의 세션을 발급했습니다.' : '$name demo session issued.',
@@ -92,10 +91,9 @@ class _SignInDemoState extends State<SignInDemo> {
       social: provider,
       logo: demoLogoAsset,
       isLoading: request != null && _provider == provider,
-      onPressed:
-          _signedIn || (request != null && _provider != provider)
-              ? null
-              : () => _start(provider),
+      onPressed: _signedIn || (request != null && _provider != provider)
+          ? null
+          : () => _start(provider),
     );
 
     return Column(
@@ -112,18 +110,16 @@ class _SignInDemoState extends State<SignInDemo> {
               child: Text(
                 status,
                 style: GalleryTextStyles.body.copyWith(
-                  color:
-                      _outcome == _Outcome.rejected
-                          ? GalleryColors.warning
-                          : GalleryColors.ink,
+                  color: _outcome == _Outcome.rejected
+                      ? GalleryColors.warning
+                      : GalleryColors.ink,
                 ),
               ),
             ),
             GalleryTag(
-              label:
-                  ko
-                      ? '시도 $_attempts · 세션 발급 $_sessions'
-                      : 'Attempts $_attempts · Sessions $_sessions',
+              label: ko
+                  ? '시도 $_attempts · 세션 발급 $_sessions'
+                  : 'Attempts $_attempts · Sessions $_sessions',
             ),
           ],
         ),

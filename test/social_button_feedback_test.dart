@@ -1,10 +1,10 @@
 import 'dart:ui' as ui;
 
-import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:social_signin_kit/social_signin_kit.dart';
 
 void main() {
@@ -169,6 +169,43 @@ void main() {
     expect(disposals, 0);
   });
 
+  testWidgets('logo wash composites only while feedback is visible', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: SocialButtonList.vertical(
+              items: [
+                for (final social in Social.values)
+                  SocialButton.custom(
+                    social: social,
+                    logo: const ColoredBox(color: Color(0xFF00AA00)),
+                    onPressed: () {},
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(tester.layers.whereType<ColorFilterLayer>(), isEmpty);
+
+    // Every labelled button spans the view, so hover one and then remove the
+    // pointer rather than moving it onto another button.
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(
+      location: tester.getCenter(find.byType(TextButton).first),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.layers.whereType<ColorFilterLayer>(), hasLength(1));
+
+    await mouse.removePointer();
+    await tester.pumpAndSettle();
+    expect(tester.layers.whereType<ColorFilterLayer>(), isEmpty);
+  });
+
   testWidgets('quick tap still displays feedback without delaying callback', (
     tester,
   ) async {
@@ -242,8 +279,9 @@ void main() {
             .visible,
         isFalse,
       );
-      final data =
-          tester.getSemantics(find.byType(TextButton)).getSemanticsData();
+      final data = tester
+          .getSemantics(find.byType(TextButton))
+          .getSemanticsData();
       expect(data.hasAction(ui.SemanticsAction.tap), isFalse);
       expect(data.value, '로딩 중');
       await tester.tap(find.byType(TextButton));
@@ -334,8 +372,8 @@ void main() {
       ) async {
         final boundaryKey = GlobalKey();
         final logoKey = GlobalKey();
-        final background =
-            socialLoginProviderData(Social.google).backgroundColor;
+        final background = socialLoginProviderData(Social.google)
+            .backgroundColor;
         var taps = 0;
         await tester.pumpWidget(
           MaterialApp(
@@ -374,10 +412,9 @@ void main() {
         final outsideLogo = Offset(logoCenter.dx, logoCenter.dy - 16);
         Future<(int, int)> colors() async {
           final image = (await tester.runAsync(() => boundary.toImage()))!;
-          final bytes =
-              (await tester.runAsync(
-                () => image.toByteData(format: ui.ImageByteFormat.rawRgba),
-              ))!;
+          final bytes = (await tester.runAsync(
+            () => image.toByteData(format: ui.ImageByteFormat.rawRgba),
+          ))!;
           int pixel(Offset point) => bytes.getUint32(
             (point.dy.floor() * image.width + point.dx.floor()) * 4,
           );

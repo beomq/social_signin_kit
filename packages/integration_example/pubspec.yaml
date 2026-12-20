@@ -2,8 +2,8 @@ name: social_signin_kit_integration_example
 description: Compile and test a Flutter consumer with all optional login modules.
 publish_to: none
 environment:
-  sdk: ^3.12.0
-  flutter: '>=3.44.0'
+  sdk: ^3.14.0
+  flutter: '>=3.50.0'
 dependencies:
   flutter:
     sdk: flutter

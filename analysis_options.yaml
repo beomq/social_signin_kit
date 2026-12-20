@@ -4,3 +4,8 @@ analyzer:
   exclude:
     - dist/**
     - packages/**
+    - build/**
+
+linter:
+  rules:
+    public_member_api_docs: true

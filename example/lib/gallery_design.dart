@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 abstract final class GalleryColors {
   static const canvas = Color(0xFFF3F6F8);

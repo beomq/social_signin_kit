@@ -1,7 +1,7 @@
 import 'dart:ui' as ui;
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:social_signin_kit/social_signin_kit.dart';
 import 'package:social_signin_kit_example/demo_logo.dart';
 import 'package:social_signin_kit_example/gallery_design.dart';
@@ -141,7 +141,7 @@ void main() {
       matching: find.byType(Image),
     );
     final image = tester.widget<Image>(selectedImage);
-    final assetImage = image.image as AssetImage;
+    final assetImage = (image.image as ResizeImage).imageProvider as AssetImage;
     expect(assetImage.assetName, demoLogoAsset);
     expect(assetImage.package, isNull);
     expect(

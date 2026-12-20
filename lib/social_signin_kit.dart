@@ -1,3 +1,9 @@
+/// Social sign-in and account connection buttons for 35 providers.
+///
+/// The package renders the buttons and calls your callbacks. Your app
+/// supplies the logos and performs authentication.
+library;
+
 export 'src/social_login_button.dart'
     show
         SocialButton,
