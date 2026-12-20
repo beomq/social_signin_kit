@@ -1,0 +1,26 @@
+name: landing_preview
+description: Live Flutter rendering for the social_signin_kit web chooser.
+publish_to: none
+
+environment:
+  sdk: ^3.14.0
+  flutter: '>=3.50.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.1.0
+  social_signin_kit:
+    path: ../..
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  fonts:
+    - family: PreviewLabels
+      fonts:
+        - asset: fonts/labels.otf
+          weight: 500

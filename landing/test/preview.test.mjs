@@ -1,0 +1,124 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+import vm from "node:vm";
+
+const source = readFileSync(new URL("../preview.js", import.meta.url), "utf8");
+const origin = "https://example.test";
+
+function host() {
+  const events = {};
+  const sent = [];
+  const classes = new Set();
+  let controls = [];
+  let frame;
+  let timer;
+  const retry = {
+    hidden: true,
+    addEventListener(name, fn) { events[name] = fn; },
+  };
+  const surface = {
+    getBoundingClientRect: () => ({ width: 340, height: 180, top: 20, bottom: 200 }),
+    classList: { add: key => classes.add(key), remove: key => classes.delete(key) },
+    prepend(node) { frame = node; },
+    querySelectorAll() { return controls; },
+  };
+  const window = {
+    innerHeight: 800,
+    addEventListener(name, fn) { events[name] = fn; },
+    requestIdleCallback(start) { events.start = start; },
+  };
+  vm.runInNewContext(source, {
+    location: { origin },
+    window,
+    document: {
+      querySelector(selector) { return selector === ".preview-surface" ? surface : retry; },
+      createElement() {
+        return {
+          setAttribute() {}, addEventListener() {}, style: {},
+          contentWindow: { postMessage(message, target) { sent.push({ message, target }); } },
+          remove() { frame = null; },
+        };
+      },
+    },
+    IntersectionObserver: class {
+      constructor(callback) { events.visibility = callback; }
+      observe() {}
+      disconnect() {}
+    },
+    setTimeout(fn) { timer = fn; },
+    clearTimeout() { timer = null; },
+  });
+  return {
+    events, retry, sent,
+    get child() { return frame?.contentWindow; },
+    get live() { return classes.has("is-flutter"); },
+    timeout() { timer(); },
+    select(...ids) {
+      controls = ids.map(id => ({ dataset: { previewId: id }, style: { setProperty() {} } }));
+      window.updateButtonPreview({ locale: "en", items: ids.map(id => ({ id })) });
+    },
+    receive(data, source = this.child, from = origin) {
+      events.message({ source, origin: from, data });
+    },
+  };
+}
+
+test("only a visible preview can load, and only its latest same-origin layout replaces HTML", () => {
+  const page = host();
+  page.select("google");
+  page.events.visibility([{ isIntersecting: false }]);
+  assert.equal(page.events.start, undefined);
+  page.events.visibility([{ isIntersecting: true }]);
+  assert.equal(page.child, undefined);
+  page.events.start();
+  page.select("kakao");
+  page.receive({ type: "preview:ready" }, {});
+  page.receive({ type: "preview:ready" }, page.child, "https://unrelated.test");
+  assert.equal(page.sent.length, 0);
+  page.receive({ type: "preview:ready" });
+  assert.equal(page.sent[0].target, origin);
+  assert.equal(page.sent[0].message.items[0].id, "kakao");
+  page.select("apple");
+  const layout = { type: "preview:layout", bounds: [[0, 0, 240, 48]] };
+  page.receive({ ...layout, revision: page.sent[0].message.revision });
+  assert.equal(page.live, false);
+  page.receive({ ...layout, revision: page.sent[1].message.revision });
+  assert.equal(page.live, true);
+  page.select();
+  assert.equal(page.live, false);
+});
+
+test("leaving the viewport before idle cancels loading until visible again", () => {
+  const page = host();
+  page.select("apple");
+  page.events.visibility([{ isIntersecting: true }]);
+  const first = page.events.start;
+  page.events.visibility([{ isIntersecting: true }, { isIntersecting: false }]);
+  first();
+  assert.equal(page.child, undefined);
+  page.events.visibility([{ isIntersecting: true }]);
+  page.events.start();
+  assert.ok(page.child);
+});
+
+test("a stalled engine keeps HTML usable and retry sends the current selection", () => {
+  const page = host();
+  page.select("apple");
+  page.events.visibility([{ isIntersecting: true }]);
+  page.events.start();
+  const old = page.child;
+  page.timeout();
+  assert.equal(page.retry.hidden, false);
+  assert.equal(page.live, false);
+  page.select("google", "naver");
+  page.events.click();
+  assert.notEqual(page.child, old);
+  page.receive({ type: "preview:ready" }, old);
+  assert.equal(page.sent.length, 0);
+  page.receive({ type: "preview:ready" });
+  assert.deepEqual(page.sent[0].message.items.map(item => item.id), ["google", "naver"]);
+  page.receive({ type: "preview:error", revision: page.sent[0].message.revision });
+  assert.equal(page.retry.hidden, false);
+  assert.equal(page.live, false);
+});

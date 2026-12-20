@@ -12,8 +12,11 @@
     <link rel="alternate" hreflang="en" href="index.html" />
     <link rel="alternate" hreflang="ko" href="index.html?lang=ko" />
     <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="preview.css" />
     <script src="i18n.js" defer></script>
     <script src="integration.js" defer></script>
+    <script src="preview.js" defer></script>
+    <script src="code-scroll.js" defer></script>
     <script src="chooser.js" defer></script>
   </head>
   <body data-page="chooser">
@@ -59,7 +62,7 @@
           <section class="chooser-step compose-grid" aria-labelledby="chooser-title">
             <div class="chooser-hero__copy">
               <a class="eyebrow package-version" href="https://pub.dev/packages/social_signin_kit">
-                pub.dev · v0.3.0 <span aria-hidden="true">↗</span>
+                pub.dev · v0.3.0 · Flutter 3.50+ <span aria-hidden="true">↗</span>
               </a>
               <h1 id="chooser-title" data-i18n="chooser.title">Social sign-in buttons for Flutter.</h1>
               <p class="hero__lead" data-i18n="chooser.lead">
@@ -92,24 +95,19 @@
                   >Collapse</button>
                 </div>
                 <div class="preview-card__content" id="preview-content">
-                  <div
-                    class="chooser-preview"
-                    data-live-preview
-                    tabindex="0"
-                    role="list"
-                    aria-labelledby="preview-heading"
-                    aria-describedby="preview-reorder-hint"
-                  >
-                    <p
-                      class="chooser-preview__empty"
-                      data-i18n="chooser.preview.loading"
-                    >
-                      Loading preview…
-                    </p>
+                  <div class="chooser-preview" tabindex="0" role="region" aria-labelledby="preview-heading">
+                    <div class="preview-surface">
+                      <div data-live-preview role="list" aria-describedby="preview-reorder-hint">
+                        <p class="chooser-preview__empty" data-i18n="chooser.preview.loading">
+                          Loading preview…
+                        </p>
+                      </div>
+                    </div>
                   </div>
                   <p class="preview-card__hint" id="preview-reorder-hint" data-i18n="chooser.preview.reorderHint">
                     Drag a button or use the arrow keys to reorder.
                   </p>
+                  <button type="button" class="preview-retry" hidden data-preview-retry></button>
                 </div>
                 <p
                   class="visually-hidden"
@@ -200,7 +198,6 @@
                         name="appearance"
                         value="light"
                         aria-describedby="appearance-guidance"
-                        checked
                       />
                       <span data-i18n="chooser.appearance.light">Light</span>
                     </label>
@@ -210,6 +207,7 @@
                         name="appearance"
                         value="dark"
                         aria-describedby="appearance-guidance"
+                        checked
                       />
                       <span data-i18n="chooser.appearance.dark">Dark</span>
                     </label>

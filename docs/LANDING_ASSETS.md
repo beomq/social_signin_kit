@@ -11,10 +11,43 @@ exports paths for the consuming app to register in its own asset bundle.
 
 ## Chooser previews and exports
 
-The web chooser reads `landing/logo-catalog.json`. It shows the local PNG path
-from `asset.preview` for each of all 35 providers and exports canonical source
-metadata for the selected providers. The catalog, not the chooser script, is
-the source of truth for asset provenance.
+The web chooser reads `landing/logo-catalog.json`. For each provider, it displays
+a small WebP derived from `asset.preview` and exports the original PNG path and
+canonical source metadata, never a thumbnail path or hash. The catalog, not the
+chooser script, is the source of truth for provenance. Rebuild the display-only
+files with `bun landing/tools/thumbnails.mjs` after changing a logo. Inspect the
+diff for stale files when removing or renaming assets.
+
+## Live preview
+
+The HTML chooser owns selection, filtering, accessibility, reordering and exports.
+It works immediately. When the preview is visible and the browser has a chance to
+paint the page, it loads one same-origin Flutter frame. `landing/preview` depends
+on the package at the repository root. It renders `SocialButtonList` with
+`SocialButton.custom` and the chosen thumbnails. It does not run authentication.
+The host uses the measured widget rectangles for the original controls. A late
+frame cannot replace a newer selection. When loading fails the HTML remains usable
+and the preview offers a retry.
+
+To exercise the same directory layout as GitHub Pages, run from the repository root:
+
+```sh
+(cd landing/preview && fvm flutter pub get && fvm flutter analyze && fvm flutter test)
+(cd landing/preview && fvm flutter build web --release --no-web-resources-cdn)
+bash landing/tools/stage.sh
+node --test landing/test/*.test.mjs
+python3 -m http.server --bind 127.0.0.1 --directory _site
+```
+
+Visit `/landing/index.html?lang=ko` on the local server. The stage script copies
+the public landing files, per-page locale tables, thumbnails and compiled preview
+only. The Pages workflow additionally copies the original assets and docs.
+The preview font is a subset of the example's Noto Sans KR Medium. If the catalog
+labels change, regenerate `landing/preview/fonts/labels.otf` with the Flutter SDK
+`font-subset` tool using the English and Korean label codepoints. The build
+includes the OFL from `example/assets/fonts/`.
+
+## Integration handoff
 
 The catalog's per-provider `purpose` matches `SocialLoginProviderData.purpose`.
 It is one of `authentication`, `authorization`, `authenticationAndAuthorization`

@@ -1,0 +1,97 @@
+.preview-surface {
+  position: relative;
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+/* The white Apple preset has no outline. Contrast belongs to the canvas,
+   not to the button, in both the HTML and Flutter views. */
+.chooser-preview:has([data-preview-id="apple"] [data-effective-appearance="light"]) {
+  background-color: #343833;
+  background-image: none;
+}
+
+[data-live-preview] {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.chooser-preview--horizontal [data-live-preview] {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.preview-surface iframe {
+  display: block;
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  border: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.preview-surface.is-flutter iframe {
+  position: relative;
+  visibility: visible;
+}
+
+/* Flutter paints the list. The original buttons remain the keyboard and
+   pointer targets, positioned using the widget's measured rectangles. */
+.is-flutter [data-live-preview] {
+  position: absolute;
+  inset: 0;
+}
+
+.is-flutter .preview-item {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  height: var(--h);
+  border-radius: var(--radius-button);
+}
+
+.is-flutter .preview-item:is(.preview-item--circle, .preview-item--pill) {
+  border-radius: var(--radius-full);
+}
+
+.preview-surface.is-flutter .preview-item > .generated-button {
+  inline-size: 100%;
+  block-size: 100%;
+  min-block-size: 0;
+  overflow: hidden;
+  opacity: 0;
+}
+
+.is-flutter .preview-item:hover {
+  background: rgb(25 32 17 / 8%);
+}
+
+.is-flutter .preview-item:has(:focus-visible),
+.is-flutter .preview-item.is-dragging {
+  outline: var(--size-focus-ring) solid var(--color-ink);
+  outline-offset: var(--size-focus-offset);
+  box-shadow: 0 0 0 var(--size-focus-offset) var(--color-sheet);
+}
+
+.preview-card:has(.is-flutter) .section-kicker::after {
+  content: "Flutter";
+  color: var(--color-code-muted);
+  text-transform: none;
+  letter-spacing: normal;
+  font-weight: 500;
+}
+
+.preview-retry {
+  justify-self: start;
+  background: none;
+  border: 0;
+  padding: 0;
+  min-height: var(--size-target);
+  color: var(--color-on-code);
+  font-size: var(--type-small);
+  text-decoration: underline;
+}

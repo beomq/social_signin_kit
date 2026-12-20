@@ -24,6 +24,8 @@ const messages = {
   shapeUnverified: () => "",
   appearanceName: (appearance) => appearance,
   appearanceFallback: () => "",
+  dragStarted: (name, position) => `Moving ${name} from ${position}`,
+  dragDropped: (name, position) => `Dropped ${name} at ${position}`,
 };
 const context = {
   URL,
@@ -47,6 +49,58 @@ const generate = runInNewContext(integration + "\n" + chooser + `
     return { manifest, handoff: buildAgentHandoff(manifest), ...buildIntegrationPlan(platform, backend, source) };
   }
 `, context);
+
+test("a tap or a stationary release after a layout change preserves the intended order", () => {
+  const classes = { add() {}, remove() {} };
+  const button = {
+    ...control,
+    focus() {}, setPointerCapture() {}, hasPointerCapture: () => false,
+    closest: () => ({ classList: classes }),
+  };
+  let shifted = false;
+  const preview = {
+    ...control,
+    classList: classes,
+    querySelectorAll: () => [],
+    querySelector(selector) {
+      const left = selector.includes("google") ? 0 : 160;
+      return { getBoundingClientRect: () => ({
+        left, top: shifted ? 80 : 0, bottom: shifted ? 128 : 48, width: 150,
+      }) };
+    },
+  };
+  const tap = runInNewContext(chooser + `
+    (catalog, button, offset, changeLayout) => {
+      state.byId = new Map(catalog.map(p => [p.id, p]));
+      state.selectedIds = ["google", "apple", "kakao"];
+      state.direction = "horizontal";
+      const input = {
+        isPrimary: true, button: 0, pointerId: 1, clientX: 150, clientY: 80,
+        preventDefault() {},
+      };
+      beginPreviewDrag(input, "kakao", button);
+      const position = { ...input, clientX: input.clientX + offset };
+      if (changeLayout) {
+        trackPreviewPointer({ ...position, type: "pointermove" });
+        changeLayout();
+      }
+      trackPreviewPointer({ ...position, type: "pointerup" });
+      return { dart: buildDart(), dragging: isPreviewDragging() };
+    }
+  `, {
+    ...context,
+    CSS: { escape: id => id },
+    document: { ...context.document, querySelector: () => preview },
+  });
+  for (const offset of [0, 2]) {
+    const { dart, dragging } = tap(catalog, button, offset);
+    assert.equal(dragging, false);
+    assert.match(dart, /Social\.google[\s\S]*Social\.apple[\s\S]*Social\.kakao/);
+  }
+  const release = tap(catalog, button, 12, () => { shifted = true; });
+  assert.equal(release.dragging, false);
+  assert.match(release.dart, /Social\.google[\s\S]*Social\.apple[\s\S]*Social\.kakao/);
+});
 
 test("each archive export includes the hash of its selected PNG member", () => {
   const ids = catalog.map(provider => provider.id);
@@ -87,6 +141,28 @@ test("JSON and text handoffs connect an existing loading state to isLoading", ()
   const { manifest, handoff } = generate(catalog, ["google"], "light", "rounded");
   assert.match(manifest.integration.instruction, /isLoading/);
   assert.match(handoff, /isLoading/);
+});
+
+test("Dart shares the list appearance and only overrides a provider fallback", () => {
+  const { manifest } = generate(catalog, ["google", "facebook", "apple"], "light", "rounded");
+  const dart = manifest.integration.dart;
+  assert.equal(dart.match(/appearance: SocialButtonAppearance\.light,/g)?.length, 1);
+  assert.match(dart, /Social\.facebook,[^)]*appearance: SocialButtonAppearance\.providerDefault,/);
+  assert.deepEqual(Array.from(manifest.providers, p => p.effectiveAppearance),
+    ["light", "providerDefault", "light"]);
+});
+
+test("every appearance has a WebP preview without replacing the original PNG handoff", () => {
+  const ids = catalog.map(p => p.id);
+  for (const mode of ["providerDefault", "light", "dark"]) {
+    const { manifest } = generate(catalog, ids, mode, "rounded");
+    for (const { logo, effectiveAppearanceStyle } of manifest.providers) {
+      assert.match(logo.previewPath, /^\.\.\/assets\/.+\.png$/);
+      const file = context.thumbnailPath(effectiveAppearanceStyle.previewAsset);
+      const bytes = readFileSync(new URL(file, landing));
+      assert.equal(bytes.toString("ascii", 8, 12), "WEBP", file);
+    }
+  }
 });
 
 function plan(ids, platform, backend, language) {
