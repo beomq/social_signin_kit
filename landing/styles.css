@@ -2898,9 +2898,14 @@ body[data-page="providers"] .section-header h2 {
 
 /* Under 320px at the default text size: only when the reader enlarges the text. */
 @media (max-width: 19.9rem) {
+  /* Nested rem padding can leave less than one letter for a label. */
+  .page-grid {
+    --gutter: 4vw;
+  }
+
   .wordmark {
     gap: var(--space-1);
-    overflow-wrap: normal;
+    max-inline-size: 100%;
   }
 
   .site-nav {
@@ -2911,7 +2916,9 @@ body[data-page="providers"] .section-header h2 {
   }
 
   .site-nav .language-link {
-    position: static;
+    /* Keep the expanded ::after hit area relative to this link. */
+    position: relative;
+    inset: auto;
   }
 
   .provider-picker,
@@ -2924,6 +2931,21 @@ body[data-page="providers"] .section-header h2 {
     min-inline-size: 0;
   }
 
+  .export-panel,
+  .code-panel__toolbar,
+  .copy-button,
+  .button-link,
+  .showcase-card,
+  .showcase-card :is(.preview-stage, .specimen-preview, .product-specimen__chrome) {
+    padding-inline: 3vw;
+  }
+
+  .copy-button {
+    flex-wrap: wrap;
+    gap: var(--space-1);
+  }
+
+  .copy-control,
   .copy-button,
   .button-link {
     max-inline-size: 100%;
@@ -2931,8 +2953,14 @@ body[data-page="providers"] .section-header h2 {
     white-space: normal;
   }
 
+  .site-nav a,
+  .export-actions button,
+  .copy-button__label {
+    white-space: normal;
+  }
+
   h1 {
-    font-size: 18vw;
+    font-size: calc(1.25rem + 5vw);
   }
 
   h1,
@@ -2940,8 +2968,15 @@ body[data-page="providers"] .section-header h2 {
   h3,
   p,
   li,
-  a:not(.wordmark),
-  code {
+  a,
+  code,
+  .copy-button,
+  .button-link,
+  .code-panel__language,
+  .segment-fieldset legend,
+  .integration-controls label,
+  .provider-detail,
+  .showcase-card {
     overflow-wrap: anywhere;
   }
 }
