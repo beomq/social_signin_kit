@@ -10,6 +10,7 @@ example/.fvm/
 pubspec.lock
 example/pubspec.lock
 landing/
+/logo.png
 packages/
 research/
 evidence/

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="social_signin_kit">
+  <style>
+    .frame { fill: #161812; }
+    @media (prefers-color-scheme: dark) {
+      .frame { fill: #F3F0E8; }
+    }
+  </style>
+  <path fill="#3D7BFF" d="M168 40A40 40 0 1 1 88 40A40 40 0 1 1 168 40ZM48 112V108A80 24 0 0 1 208 108V112Z"/>
+  <path class="frame" d="M24 128H232A24 24 0 0 1 256 152V216A24 24 0 0 1 232 240H24A24 24 0 0 1 0 216V152A24 24 0 0 1 24 128Z"/>
+  <path fill="#FFFFFF" d="M16 144H192V224H16Z"/>
+  <path fill="#C8FF4D" d="M192 144H240V224H192Z"/>
+  <path fill="#161812" d="M32 168H64V200H32Z M80 168H112V200H80Z M128 168H160V200H128Z"/>
+</svg>
