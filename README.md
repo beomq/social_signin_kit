@@ -1,3 +1,5 @@
+<img src="https://raw.githubusercontent.com/beomq/social_signin_kit/main/logo.png" alt="social_signin_kit logo" width="96">
+
 # social_signin_kit
 
 Build sign-in and account connection buttons in Flutter. Choose from **35
