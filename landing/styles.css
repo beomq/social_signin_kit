@@ -2896,6 +2896,56 @@ body[data-page="providers"] .section-header h2 {
   }
 }
 
+/* Under 320px at the default text size: only when the reader enlarges the text. */
+@media (max-width: 19.9rem) {
+  .wordmark {
+    gap: var(--space-1);
+    overflow-wrap: normal;
+  }
+
+  .site-nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    row-gap: 0;
+  }
+
+  .site-nav .language-link {
+    position: static;
+  }
+
+  .provider-picker,
+  .export-panel,
+  .export-panel__copy,
+  .provider-list,
+  .provider-detail,
+  .provider-detail__body {
+    grid-template-columns: minmax(0, 1fr);
+    min-inline-size: 0;
+  }
+
+  .copy-button,
+  .button-link {
+    max-inline-size: 100%;
+    min-inline-size: 0;
+    white-space: normal;
+  }
+
+  h1 {
+    font-size: 18vw;
+  }
+
+  h1,
+  h2,
+  h3,
+  p,
+  li,
+  a:not(.wordmark),
+  code {
+    overflow-wrap: anywhere;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
