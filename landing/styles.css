@@ -2896,6 +2896,91 @@ body[data-page="providers"] .section-header h2 {
   }
 }
 
+/* Under 320px at the default text size: only when the reader enlarges the text. */
+@media (max-width: 19.9rem) {
+  /* Nested rem padding can leave less than one letter for a label. */
+  .page-grid {
+    --gutter: 4vw;
+  }
+
+  .wordmark {
+    gap: var(--space-1);
+    max-inline-size: 100%;
+  }
+
+  .site-nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    row-gap: 0;
+  }
+
+  .site-nav .language-link {
+    /* Keep the expanded ::after hit area relative to this link. */
+    position: relative;
+    inset: auto;
+  }
+
+  .provider-picker,
+  .export-panel,
+  .export-panel__copy,
+  .provider-list,
+  .provider-detail,
+  .provider-detail__body {
+    grid-template-columns: minmax(0, 1fr);
+    min-inline-size: 0;
+  }
+
+  .export-panel,
+  .code-panel__toolbar,
+  .copy-button,
+  .button-link,
+  .showcase-card,
+  .showcase-card :is(.preview-stage, .specimen-preview, .product-specimen__chrome) {
+    padding-inline: 3vw;
+  }
+
+  .copy-button {
+    flex-wrap: wrap;
+    gap: var(--space-1);
+  }
+
+  .copy-control,
+  .copy-button,
+  .button-link {
+    max-inline-size: 100%;
+    min-inline-size: 0;
+    white-space: normal;
+  }
+
+  .site-nav a,
+  .export-actions button,
+  .copy-button__label {
+    white-space: normal;
+  }
+
+  h1 {
+    font-size: calc(1.25rem + 5vw);
+  }
+
+  h1,
+  h2,
+  h3,
+  p,
+  li,
+  a,
+  code,
+  .copy-button,
+  .button-link,
+  .code-panel__language,
+  .segment-fieldset legend,
+  .integration-controls label,
+  .provider-detail,
+  .showcase-card {
+    overflow-wrap: anywhere;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
