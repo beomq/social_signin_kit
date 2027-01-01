@@ -83,11 +83,24 @@ void main() {
       PlatformException(code: 'CANCELED'),
       KakaoClientException(ClientErrorCause.cancelled, 'cancelled'),
       KakaoAuthException(AuthErrorCause.accessDenied, 'declined'),
+      KakaoApiException(ApiErrorCause.accessDenied, 'declined'),
     ]) {
       when(() => api.loginWithKakaoTalk()).thenThrow(error);
       expect(await adapter.signIn(), isNull);
     }
     verifyNever(() => api.loginWithKakaoAccount());
+  });
+
+  test('account flow propagates blocks but not consent denial', () async {
+    final blocked = KakaoApiException(ApiErrorCause.blockedAccount, 'blocked');
+    when(() => api.loginWithKakaoAccount()).thenThrow(blocked);
+    await expectLater(adapter.signIn(useAccount: true), throwsA(same(blocked)));
+
+    when(
+      () => api.loginWithKakaoAccount(),
+    ).thenThrow(KakaoApiException(ApiErrorCause.accessDenied, 'declined'));
+    expect(await adapter.signIn(useAccount: true), isNull);
+    verifyNever(() => api.loginWithKakaoTalk());
   });
 
   test(
