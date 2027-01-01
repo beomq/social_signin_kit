@@ -48,6 +48,9 @@ final class KakaoSignInAdapter {
     } on KakaoAuthException catch (error) {
       if (error.error == AuthErrorCause.accessDenied) return null;
       rethrow;
+    } on KakaoApiException catch (error) {
+      if (error.code == ApiErrorCause.accessDenied) return null;
+      rethrow;
     }
   }
 }
